@@ -76,7 +76,7 @@ const ChapterForm = ({ setShowModal, formData, setFormData, isEdit = false, show
         } else {
                 showToast(isEdit ? 'Chapter updated successfully!' : 'Chapter created successfully!', 'success')
                 setError({})
-                setFormData({})
+                setFormData(prev => ({ ...prev, name: '', description: '' }))
                 setShowModal(false)
                 getChapterData(response?.data) // Reset to first page after create/update
             }

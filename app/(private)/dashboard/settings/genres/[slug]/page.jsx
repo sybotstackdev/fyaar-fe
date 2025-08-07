@@ -169,7 +169,6 @@ const Page = () => {
                         )}
                         {genre.isActive ? 'Active' : 'Inactive'}
                       </span>
-                      <span className="text-sm text-gray-500">ID: {genre.id}</span>
                     </div>
                   </div>
                 </div>

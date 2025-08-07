@@ -8,6 +8,7 @@ import Input from '../ui/Input'
 import useDebounce from '../../hooks/useDebounce'
 import LocationsForm from './LocationsForm'
 import { useRouter } from 'next/navigation'
+import Pagination from '../ui/Pagination'
 
 const Locations = () => {
   const router = useRouter()
@@ -285,8 +286,8 @@ const Locations = () => {
       {!loading && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {locations.map((location) => (
-            <div 
-              key={location.id} 
+            <div
+              key={location.id}
               className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow duration-200 cursor-pointer"
               onClick={() => handleRowClick(location)}
             >
@@ -303,7 +304,7 @@ const Locations = () => {
                   <div className="flex items-center space-x-1">
                     <button
                       onClick={(e) => handleActionClick(e, () => handleRowClick(location))}
-                      className="p-1 text-gray-400 hover:text-blue-600 transition-colors duration-200"
+                      className="p-1 text-gray-400 hover:text-indigo-600 transition-colors duration-200"
                       title="View details"
                     >
                       <Eye className="w-4 h-4" />
@@ -326,10 +327,8 @@ const Locations = () => {
                 </div>
                 <p className="text-sm text-gray-600 line-clamp-3 mb-4">{location.description}</p>
                 <div className="flex items-center justify-between text-xs text-gray-500">
-                  <span>ID: {location.id}</span>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    location.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                  }`}>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${location.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                    }`}>
                     {location.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </div>
@@ -354,47 +353,7 @@ const Locations = () => {
 
       {/* Pagination */}
       {!loading && locations.length > 0 && (
-        <div className="flex items-center justify-between">
-          <div className="text-sm text-gray-600">
-            Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} locations
-          </div>
-
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => getLocationsData(pagination.page - 1, debouncedSearchTerm)}
-              disabled={!pagination.hasPrev}
-              className="px-3 cursor-pointer py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Previous
-            </button>
-
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
-                const pageNum = i + 1
-                return (
-                  <button
-                    key={pageNum}
-                    onClick={() => getLocationsData(pageNum, debouncedSearchTerm)}
-                    className={`px-3 cursor-pointer py-2 text-sm font-medium rounded-lg transition-colors duration-200 ${pageNum === pagination.page
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-50'
-                      }`}
-                  >
-                    {pageNum}
-                  </button>
-                )
-              })}
-            </div>
-
-            <button
-              onClick={() => getLocationsData(pagination.page + 1, debouncedSearchTerm)}
-              disabled={!pagination.hasNext}
-              className="px-3 cursor-pointer py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        <Pagination pagination={pagination} getData={getLocationsData} debouncedSearchTerm={debouncedSearchTerm} name="locations" />
       )}
 
       {/* Add/Edit Modal */}
@@ -438,7 +397,7 @@ const Locations = () => {
               </div>
               <div className="mb-6">
                 <p className="text-sm text-gray-600">
-                  Are you sure you want to delete <span className="font-semibold text-gray-900">"{locationToDelete.name}"</span>? 
+                  Are you sure you want to delete <span className="font-semibold text-gray-900">"{locationToDelete.name}"</span>?
                   This action cannot be undone.
                 </p>
               </div>

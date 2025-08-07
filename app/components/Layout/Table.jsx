@@ -185,7 +185,8 @@ const ActionButton = ({
   const variants = {
     default: "text-gray-400 hover:text-gray-600 hover:bg-gray-100",
     primary: "text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50",
-    danger: "text-red-400 hover:text-red-600 hover:bg-red-50"
+    danger: "text-red-400 hover:text-red-600 hover:bg-red-50",
+    info: "text-blue-400 hover:text-blue-600 hover:bg-blue-50"
   }
 
   return (

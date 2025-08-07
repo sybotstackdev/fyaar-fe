@@ -226,7 +226,6 @@ const Page = () => {
                         )}
                         {location.isActive ? 'Active' : 'Inactive'}
                       </span>
-                      <span className="text-sm text-gray-500">ID: {location.id}</span>
                     </div>
                   </div>
                 </div>

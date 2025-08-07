@@ -8,6 +8,7 @@ import SideModal from '../../../../components/ui/SideModal'
 import PlotForm from '../../../../components/Plot/PlotForm'
 import Toast from '../../../../components/ui/Toast'
 import Chapter from '../../../../components/Chapter/Chapter'
+import VisualPrompt from '../../../../components/VisualPrompt/VisualPrompt'
 
 const Page = () => {
     const params = useParams()
@@ -17,7 +18,8 @@ const Page = () => {
     const [formData, setFormData] = useState({})
     const [toast, setToast] = useState(null)
     const [chapters, setChapters] = useState([])
-
+    const [visualPrompts, setVisualPrompts] = useState([])
+    const [activeTab, setActiveTab] = useState('chapters')
     const { loading, buttonLoading, error, getPlotById } = usePlotApi()
 
     const fetchPlot = async () => {
@@ -29,6 +31,7 @@ const Page = () => {
                 setPlot(response?.data)
                 debugger
                 setChapters(response?.data?.chapters)
+                setVisualPrompts(response?.data?.visualPrompts)
                 setFormData({
                     title: response?.data?.title || '',
                     description: response?.data?.description || '',
@@ -39,8 +42,6 @@ const Page = () => {
             showToast('Failed to load plot details', 'error')
         }
     }
-
-    console.log(plot)
 
     useEffect(() => {
         if (params.slug) {
@@ -260,11 +261,34 @@ const Page = () => {
                     </div>
                 </div>
             </div>
-            {plot.id && (
-                <Chapter plotId={plot.id} chapters={chapters} setChapters={setChapters} />
-            )}
 
 
+
+            <div className="text-sm font-medium text-center text-gray-500 border-b border-gray-200 ">
+                <ul className="flex flex-wrap -mb-px">
+                    <li className="me-2">
+                        <p className={`inline-block cursor-pointer p-4  rounded-t-lg hover:text-gray-600 hover:border-gray-300 ${activeTab === 'chapters' ? 'text-indigo-600 border-b-2 border-indigo-600' : 'border-b-2 border-transparent'}`} onClick={() => setActiveTab('chapters')}>Chapters</p>
+                    </li>
+                    <li className="me-2">
+                        <p className={`inline-block cursor-pointer p-4   rounded-t-lg active ${activeTab === 'visualPrompt' ? 'text-indigo-600 border-b-2 border-indigo-600 ' : 'border-b-2 border-transparent'}`} onClick={() => setActiveTab('visualPrompt')}>Visual Prompt</p>
+                    </li>
+
+                </ul>
+            </div>
+            {activeTab === "chapters" && (
+                <div>
+                    {plot.id && (
+                        <Chapter plotId={plot.id} chapters={chapters} setChapters={setChapters} />
+                    )}
+
+                </div>)}
+            {activeTab === "visualPrompt" && (
+                <div>
+                    {plot.id && (
+                        <VisualPrompt plotId={plot.id} visualPrompts={visualPrompts} setVisualPrompts={setVisualPrompts} />
+                    )}
+
+                </div>)}
 
 
 

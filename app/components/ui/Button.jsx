@@ -13,10 +13,10 @@ const Button = ({
     const baseClasses = 'font-medium rounded-lg focus:ring-4 focus:outline-none transition-colors duration-200'
     
     const variants = {
-        primary: 'text-white bg-primary-600 hover:bg-primary-700 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800',
-        secondary: 'text-gray-900 bg-gray-200 hover:bg-gray-300 focus:ring-gray-300 dark:text-white dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:ring-gray-800',
-        outline: 'text-primary-600 border border-primary-600 hover:bg-primary-50 focus:ring-primary-300 dark:text-primary-500 dark:border-primary-500 dark:hover:bg-primary-900/20',
-        danger: 'text-white bg-red-600 hover:bg-red-700 focus:ring-red-300 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-800'
+        primary: 'text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-300 ',
+        secondary: 'text-gray-900 bg-gray-200 hover:bg-gray-300 focus:ring-gray-300 ',
+        outline: 'text-indigo-600 border border-indigo-600 hover:bg-indigo-50 focus:ring-indigo-300 ',
+        danger: 'text-white bg-red-600 hover:bg-red-700 focus:ring-red-300 '
     }   
     
     const sizes = {

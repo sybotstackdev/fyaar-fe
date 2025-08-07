@@ -21,6 +21,7 @@ import Input from '../ui/Input'
 import useDebounce from '../../hooks/useDebounce'
 import { useRouter } from 'next/navigation'
 import InstructionForm from './InstructionForm'
+import Pagination from '../ui/Pagination'
 
 const Instruction = () => {
     const router = useRouter()
@@ -247,7 +248,7 @@ const Instruction = () => {
                         <TableHeader>
                             <TableHeaderRow >
                                 <TableHeaderCell
-                                    
+
                                     onSort={() => handleSort('authorName')}
                                     sortDirection={getSortDirection('authorName')}
                                     className="w-1/4 min-w-[100px]"
@@ -255,16 +256,16 @@ const Instruction = () => {
                                     Name
                                 </TableHeaderCell>
                                 <TableHeaderCell
-                                    
+
                                     onSort={() => handleSort('instrutions')}
                                     sortDirection={getSortDirection('instrutions')}
                                     className="w-2/5 min-w-[100px]"
                                 >
-                                      Instruction
+                                    Instruction
                                 </TableHeaderCell>
-                              
+
                                 <TableHeaderCell
-                                    
+
                                     onSort={() => handleSort('isActive')}
                                     sortDirection={getSortDirection('isActive')}
                                     className="w-1/6 "
@@ -272,7 +273,7 @@ const Instruction = () => {
                                     Status
                                 </TableHeaderCell>
                                 <TableHeaderCell
-                                    
+
                                     onSort={() => handleSort('createdAt')}
                                     sortDirection={getSortDirection('createdAt')}
                                     className="w-1/6 min-w-[120px]"
@@ -296,7 +297,7 @@ const Instruction = () => {
                                         </div>
                                     </TableCell>
                                     <TableCell className="w-2/5 min-w-[100px]">
-                                    <span className="text-gray-600 truncate block" title={instruction.instrutions || "No instrutions"}>
+                                        <span className="text-gray-600 truncate block" title={instruction.instrutions || "No instrutions"}>
                                             {instruction.instructions || "NowritingStyle"}
                                         </span>
                                     </TableCell>
@@ -356,47 +357,8 @@ const Instruction = () => {
 
             {/* Pagination */}
             {!loading && instructions.length > 0 && (
-                <div className="flex items-center justify-between">
-                    <div className="text-sm text-gray-600">
-                        Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} instructions
-                    </div>
 
-                    <div className="flex items-center space-x-2">
-                        <button
-                            onClick={() => getInstructionData(pagination.page - 1, debouncedSearchTerm)}
-                            disabled={!pagination.hasPrev}
-                            className="px-3 cursor-pointer py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            Previous
-                        </button>
-
-                        <div className="flex items-center space-x-1">
-                            {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
-                                const pageNum = i + 1
-                                return (
-                                    <button
-                                        key={pageNum}
-                                        onClick={() => getInstructionData(pageNum, debouncedSearchTerm)}
-                                        className={`px-3 cursor-pointer py-2 text-sm font-medium rounded-lg transition-colors duration-200 ${pageNum === pagination.page
-                                            ? 'bg-indigo-600 text-white'
-                                            : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-50'
-                                            }`}
-                                    >
-                                        {pageNum}
-                                    </button>
-                                )
-                            })}
-                        </div>
-
-                        <button
-                            onClick={() => getInstructionData(pagination.page + 1, debouncedSearchTerm)}
-                            disabled={!pagination.hasNext}
-                            className="px-3 cursor-pointer py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            Next
-                        </button>
-                    </div>
-                </div>
+                <Pagination pagination={pagination} getData={getInstructionData} debouncedSearchTerm={debouncedSearchTerm} name="instructions" />
             )}
             {showModal && (
                 <SideModal setShow={() => setShowModal(false)} title={isEdit ? "Edit Instruction" : "Add Instruction"}>

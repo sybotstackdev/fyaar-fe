@@ -26,7 +26,7 @@ const Page = () => {
       icon: <Users className="w-6 h-6" />,
       color: "bg-blue-500",
       bgColor: "bg-blue-50",
-      textColor: "text-blue-600"
+      textColor: "text-indigo-600"
     },
     {
       title: "Active Genres",
@@ -67,7 +67,7 @@ const Page = () => {
       item: "Romance",
       time: "2 minutes ago",
       icon: <Tag className="w-4 h-4" />,
-      color: "text-blue-600"
+      color: "text-indigo-600"
     },
     {
       id: 2,
@@ -100,7 +100,7 @@ const Page = () => {
       title: "Today's Views",
       value: "12,847",
       icon: <Eye className="w-5 h-5" />,
-      color: "text-blue-600",
+      color: "text-indigo-600",
       bgColor: "bg-blue-50"
     },
     {

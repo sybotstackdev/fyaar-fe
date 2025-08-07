@@ -169,7 +169,6 @@ const Page = () => {
                         )}
                         {narrative.isActive ? 'Active' : 'Inactive'}
                       </span>
-                      <span className="text-sm text-gray-500">ID: {narrative.id}</span>
                     </div>
                   </div>
                 </div>

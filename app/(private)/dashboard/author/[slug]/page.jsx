@@ -169,7 +169,6 @@ const Page = () => {
                         )}
                         {author.isActive ? 'Active' : 'Inactive'}
                       </span>
-                      <span className="text-sm text-gray-500">ID: {author.id}</span>
                     </div>
                   </div>
                 </div>

@@ -168,7 +168,6 @@ const Page = () => {
                         )}
                         {instruction.isActive ? 'Active' : 'Inactive'}
                       </span>
-                      <span className="text-sm text-gray-500">ID: {instruction.id}</span>
                     </div>
                   </div>
                 </div>

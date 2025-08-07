@@ -10,7 +10,7 @@ import {
     TableCell,
     ActionButton
 } from '../Layout/Table'
-import { Edit, Trash2, Plus, Search, } from 'lucide-react'
+import { Edit, Trash2, Plus, Search, Eye } from 'lucide-react'
 import SideModal from '../ui/SideModal'
 import Toast from '../ui/Toast'
 import { useRouter } from 'next/navigation'
@@ -21,6 +21,8 @@ const Chapter = ({ plotId, chapters, setChapters }) => {
     const router = useRouter()
     const [showModal, setShowModal] = useState(false)
     const [showDeleteModal, setShowDeleteModal] = useState(false)
+    const [showInfoModal, setShowInfoModal] = useState(false)
+    const [selectedChapter, setSelectedChapter] = useState(null)
     const [chapterToDelete, setChapterToDelete] = useState(null)
     const [sortField, setSortField] = useState(null)
     const [sortDirection, setSortDirection] = useState('asc')
@@ -116,6 +118,11 @@ const Chapter = ({ plotId, chapters, setChapters }) => {
     const handleChapterEditData = (data) => {
         setChapters(chapters.map(chapter => chapter.id === chapterId ? data : chapter))
     }
+
+    const handleInfoClick = (chapter) => {
+        setSelectedChapter(chapter)
+        setShowInfoModal(true)
+    }
     return (
         <div className="space-y-6 mt-4">
             {/* Header */}
@@ -152,6 +159,13 @@ const Chapter = ({ plotId, chapters, setChapters }) => {
                     <Table>
                         <TableHeader>
                             <TableHeaderRow >
+
+                                <TableHeaderCell
+
+                                    className="w-1/4 min-w-[100px]"
+                                >
+                                    Chapter
+                                </TableHeaderCell>
                                 <TableHeaderCell
 
                                     onSort={() => handleSort('name')}
@@ -181,13 +195,18 @@ const Chapter = ({ plotId, chapters, setChapters }) => {
                             </TableHeaderRow>
                         </TableHeader>
                         <TableBody>
-                            {chapters.map((plot) => (
+                            {chapters.map((plot, index) => (
                                 <TableRow
                                     key={plot.id}
                                     hover
                                     className='!cursor-pointer'
                                     onClick={() => handleRowClick(plot)}
                                 >
+                                    <TableCell className="w-1/4 min-w-[200px]" >
+                                        <div className="flex flex-col">
+                                            <span className="font-medium text-gray-900 truncate">Chapter {index + 1}</span>
+                                        </div>
+                                    </TableCell>
                                     <TableCell className="w-1/4 min-w-[200px]" >
                                         <div className="flex flex-col">
                                             <span className="font-medium text-gray-900 truncate">{plot.name}</span>
@@ -208,6 +227,14 @@ const Chapter = ({ plotId, chapters, setChapters }) => {
                                             className="flex items-center justify-center space-x-2"
                                             onClick={(e) => e.stopPropagation()} // Prevent row click for action buttons
                                         >
+                                            <ActionButton
+                                                icon={<Eye className="w-4 h-4" />}
+                                                onClick={(e) => handleActionClick(e, () => handleInfoClick(plot))}
+                                                variant="info"
+                                                title="View details"
+                                                className='cursor-pointer'
+                                                disabled={buttonLoading}
+                                            />
                                             <ActionButton
                                                 icon={<Edit className="w-4 h-4" />}
                                                 onClick={(e) => handleActionClick(e, () => handleEdit(plot))}
@@ -306,6 +333,35 @@ const Chapter = ({ plotId, chapters, setChapters }) => {
                         </div>
                     </div>
                 </div>
+            )}
+
+            {/* Info Modal */}
+            {showInfoModal && selectedChapter && (
+                <SideModal setShow={() => setShowInfoModal(false)} title="Chapter Details">
+                    <div className="space-y-6">
+                        <div>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                                    <p className="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">{selectedChapter.name}</p>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                                    <p className="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg whitespace-pre-wrap">
+                                        {selectedChapter.description || "No description available"}
+                                    </p>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Created</label>
+                                    <p className="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">
+                                        {new Date(selectedChapter.createdAt).toLocaleDateString()} at {new Date(selectedChapter.createdAt).toLocaleTimeString()}
+                                    </p>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </SideModal>
             )}
         </div>
     )
