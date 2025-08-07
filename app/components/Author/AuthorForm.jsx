@@ -33,12 +33,15 @@ const AuthorForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
                 if (value === null || value === undefined) {
                     return 'Writing Style is required'
                 }
+            case 'designStyle':
+                if (value === null || value === undefined) {
+                    return 'Design Style is required'
+                }
                 return ''
             default:
                 return ''
         }
     }
-
     const handleChange = (e) => {
         let { name, value } = e.target
 
@@ -53,6 +56,7 @@ const AuthorForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
         errors.authorName = validateField('authorName', formData.authorName)
         errors.penName = validateField('penName', formData.penName)
         errors.writingStyle = validateField('writingStyle', formData.writingStyle)
+        errors.designStyle = validateField('designStyle', formData.designStyle)
 
         setError(errors)
         return !Object.values(errors).some(error => error !== '')
@@ -120,6 +124,15 @@ const AuthorForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
                 value={formData.writingStyle || ''}
                 onChange={handleChange}
                 error={error.writingStyle}
+                required
+                />
+                <TextArea 
+                label="Design Style"
+                placeholder="Enter writing style"
+                name="designStyle"
+                value={formData.designStyle || ''}
+                onChange={handleChange}
+                error={error.designStyle}
                 required
                 />
             </div>

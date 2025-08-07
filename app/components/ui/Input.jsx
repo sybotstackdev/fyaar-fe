@@ -26,7 +26,7 @@ const Input = ({
             {label && (
                 <label 
                     htmlFor={id} 
-                    className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                    className="block mb-2 text-sm font-medium text-gray-900 "
                 >
                     {label}
                     {required && <span className="text-red-500 ml-1">*</span>}

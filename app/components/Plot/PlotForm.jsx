@@ -120,8 +120,6 @@ const PlotForm = ({ setShowModal, formData, setFormData, isEdit = false, showToa
 
         }
     }
-    console.log("error",error)
-console.log("genres",genres)
     return (
         <div className="space-y-6">
             {/* Form Fields */}

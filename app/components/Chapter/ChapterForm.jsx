@@ -86,7 +86,6 @@ const ChapterForm = ({ setShowModal, formData, setFormData, isEdit = false, show
 
         }
     }
-    console.log("error", error)
     return (
         <div className="space-y-6">
             {/* Form Fields */}

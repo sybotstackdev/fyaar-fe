@@ -42,7 +42,8 @@ const Author = () => {
         {
             authorName: '',
             penName: '',
-            writingStyle: ''
+            writingStyle: '',
+            designStyle:''
         }
     )
     const [isEdit, setIsEdit] = useState(false)
@@ -114,7 +115,8 @@ const Author = () => {
         setFormData({
             authorName: author.authorName,
             penName: author.penName,
-            writingStyle: author.writingStyle
+            writingStyle: author.writingStyle,
+            designStyle: author.designStyle ?? '',
         })
         setAuthorId(author.id)
     }
@@ -161,7 +163,6 @@ const Author = () => {
         setIsEdit(false)
         setShowModal(true)
     }
-console.log("pagination",pagination)
     return (
         <div className="space-y-6 ">
             {/* Header */}
@@ -266,6 +267,14 @@ console.log("pagination",pagination)
                                 </TableHeaderCell>
                                 <TableHeaderCell
                                     
+                                    onSort={() => handleSort('designStyle')}
+                                    sortDirection={getSortDirection('designStyle')}
+                                    className="w-2/5 min-w-[100px]"
+                                >
+                                      Design Style
+                                </TableHeaderCell>
+                                <TableHeaderCell
+                                    
                                     onSort={() => handleSort('penName')}
                                     sortDirection={getSortDirection('penName')}
                                     className="w-1/6 min-w-[200px]"
@@ -307,6 +316,11 @@ console.log("pagination",pagination)
                                     <TableCell className="w-2/5 min-w-[100px]">
                                     <span className="text-gray-600 truncate block" title={author.writingStyle || "No writingStyle"}>
                                             {author.writingStyle || "NowritingStyle"}
+                                        </span>
+                                    </TableCell>
+                                    <TableCell className="w-2/5 min-w-[100px]">
+                                    <span className="text-gray-600 truncate block" title={author.designStyle || "No design style"}>
+                                            {author.designStyle || "no design style"}
                                         </span>
                                     </TableCell>
                                     <TableCell className="w-2/3 min-w-[200px]"> <span className="text-gray-600 truncate block" title={author.penName || "No pen name"}>

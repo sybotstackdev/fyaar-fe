@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
+import OtpInput from '../ui/OtpInput'
 import { useApi } from '../../hooks/apiServiceHooks/useApi'
 import { useRouter } from 'next/navigation'
 import Toast from '../ui/Toast'
@@ -9,16 +10,16 @@ import Cookies from 'js-cookie'
 
 const Login = () => {
     const router = useRouter()
-    const { login, loading, error } = useApi()
+    const { login, loading, error, sendLoginOtp, verifyLoginOtp } = useApi()
     const [showToast, setShowToast] = useState(false)
     const [toastMessage, setToastMessage] = useState('')
     const [toastType, setToastType] = useState('success')
+    const [showOtp, setShowOtp] = useState(false)
     const [formData, setFormData] = useState({
         email: '',
-        password: '',
-        acceptTerms: false
+        otp: ''
     })
-
+    
     const handleInputChange = (e) => {
         const { name, value, type, checked } = e.target
         setFormData(prev => ({
@@ -27,23 +28,43 @@ const Login = () => {
         }))
     }
 
+    const handleOtpChange = (otpValue) => {
+        setFormData(prev => ({
+            ...prev,
+            otp: otpValue
+        }))
+    }
+
+    const handleOtpComplete = (otpValue) => {
+        setFormData(prev => ({
+            ...prev,
+            otp: otpValue
+        }))
+    }
+
     const handleSubmit = async (e) => {
         e.preventDefault()
-
         try {
-            const response = await login({
-                email: formData.email,
-                password: formData.password
-            })
-            if (response?.success) {
-                const token = response.data?.token
-                const refreshToken = response.data?.refreshToken
-                if (token) {
+            if (showOtp) {
+                const response = await verifyLoginOtp(formData.email, formData.otp)
+                if (response?.success) {
+                    const { token, refreshToken } = response
                     Cookies.set('token', token)
                     Cookies.set('refreshToken', refreshToken)
+                    router.push('/dashboard/home')
+                } else {
+                    setToastMessage(response?.message)
+                    setToastType('error')
+                    setShowToast(true)
                 }
-
-                router.push('/dashboard/home')
+                return
+            }
+            const response = await sendLoginOtp(formData.email)
+            if (response?.success) {
+                setShowOtp(true)
+                setToastMessage('OTP sent successfully! Please check your email.')
+                setToastType('success')
+                setShowToast(true)
             } else {
                 setToastMessage(response?.message)
                 setToastType('error')
@@ -54,7 +75,14 @@ const Login = () => {
             console.error('Login failed:', err)
         }
     }
-
+    
+    const disableButton = () => {
+        if (showOtp) {
+            return loading || formData.otp.length !== 6
+        }
+        return loading || !formData.email
+    }
+    
     return (
         <div>
             <section className="bg-gray-50 dark:bg-gray-900">
@@ -86,27 +114,43 @@ const Login = () => {
                                     required
                                 />
 
-                                <Input
-                                    label="Password"
-                                    type="password"
-                                    id="password"
-                                    name="password"
-                                    placeholder="••••••••"
-                                    value={formData.password}
-                                    onChange={handleInputChange}
-                                    required
-                                />
+                                {showOtp && (
+                                    <div className="space-y-2">
+                                        <label className="block mb-2 text-sm font-medium text-gray-900 ">
+                                            Enter OTP
+                                        </label>
+                                        <OtpInput
+                                            value={formData.otp}
+                                            onChange={handleOtpChange}
+                                            onComplete={handleOtpComplete}
+                                            onResend={async () => {
+                                                const response = await sendLoginOtp(formData.email)
+                                                if (response?.success) {
+                                                    setToastMessage('OTP resent successfully! Please check your email.')
+                                                    setToastType('success')
+                                                    setShowToast(true)
+                                                } else {
+                                                    setToastMessage(response?.message)
+                                                    setToastType('error')
+                                                    setShowToast(true)
+                                                }
+                                            }}
+                                            disabled={loading}
+                                        />
+                                    </div>
+                                )}
 
                                 <Button
                                     type="submit"
                                     variant="primary"
                                     size="md"
                                     className="w-full"
-                                    disabled={loading}
+                                    disabled={disableButton()}
                                 >
-                                    {loading ? 'Logging in...' : 'Login'}
+                                    {loading ? 'Sending OTP...' : showOtp ? 'Verify OTP' : 'Send OTP'}
                                 </Button>
                             </form>
+
                         </div>
                     </div>
                 </div>

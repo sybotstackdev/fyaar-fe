@@ -22,6 +22,7 @@ import useDebounce from '../../hooks/useDebounce'
 import { useRouter } from 'next/navigation'
 import InstructionForm from './InstructionForm'
 import Pagination from '../ui/Pagination'
+import { useInitialFetch } from '../../hooks/useInitialFetch'
 
 const Instruction = () => {
     const router = useRouter()
@@ -56,6 +57,7 @@ const Instruction = () => {
     })
 
     const getInstructionData = async (page = 1, search = debouncedSearchTerm) => {
+
         const response = await getAllInstructions({ page, limit: 10, search })
         setInstructions(response?.data?.results || [])
         setPagination(response?.data?.pagination || {
@@ -67,13 +69,13 @@ const Instruction = () => {
             hasPrev: false
         })
     }
-    useEffect(() => {
-        getInstructionData(1, '')
-    }, [])
+
+    useInitialFetch(getInstructionData);
+
 
     // Trigger search when debounced search term changes
     useEffect(() => {
-        if (debouncedSearchTerm !== undefined) {
+        if (debouncedSearchTerm != undefined) {
             setIsSearching(true)
             getInstructionData(1, debouncedSearchTerm).finally(() => {
                 setIsSearching(false)

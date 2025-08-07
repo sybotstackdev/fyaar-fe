@@ -10,7 +10,6 @@ import Select from '../ui/Select'
 
     const { createNarrative, buttonLoading, updateNarrative } = useNarrativesApi()
     const [error, setError] = useState({})
-    console.log(error)
     const validateField = (name, value) => {
         switch (name) {
             case 'optionLabel':

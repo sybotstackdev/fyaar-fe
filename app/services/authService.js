@@ -47,5 +47,16 @@ export const authService = {
     changePassword: async (currentPassword, newPassword) => {
         const response = await api.post('/auth/change-password', { currentPassword, newPassword })
         return response.data
-    }
+    },
+    sendLoginOtp: async (email) => {
+        const response = await api.post('/auth/send-login-otp', { email })
+        return response.data
+    },
+    
+    verifyLoginOtp: async (email, otp) => {
+        const response = await api.post('/auth/login-otp', { email, otp })
+        return response.data
+    },
+
+
 } 

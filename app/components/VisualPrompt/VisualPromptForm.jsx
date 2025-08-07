@@ -124,7 +124,7 @@ const VisualPromptForm = ({ setShowModal, formData, setFormData, isEdit = false,
                     disabled={Object.values(error).some(err => err !== '')}
                     className="px-6 py-2"
                 >
-                    {buttonLoading ? "Loading..." : isEdit ? "Update Chapter" : "Create Chapter"}
+                    {buttonLoading ? "Loading..." : isEdit ? "Update Visual Prompt" : "Create Visual Prompt"}
                 </Button>
             </div>
         </div>

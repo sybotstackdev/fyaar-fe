@@ -292,7 +292,7 @@ const Sidebar = ({ children }) => {
             </div>
          </aside>
 
-         <main className="flex-1 min-h-screen bg-gray-50 sm:ml-64">
+         <main className="flex-1 min-h-screen bg-white sm:ml-64">
             <div className="p-6">
                {children}
             </div>
