@@ -1,0 +1,75 @@
+import React from 'react'
+import { ChevronDown } from 'lucide-react'
+
+const Select = ({ 
+  options = [], 
+  value = '', 
+  onChange, 
+  placeholder = 'Select an option',
+  disabled = false,
+  className = '',
+  name = '',
+  id = '',
+  required = false,
+  error = false,
+  label,
+  size = 'md' // sm, md, lg
+}) => {
+  const sizeClasses = {
+    sm: 'px-3 py-1.5 text-sm',
+    md: 'px-3 py-2 text-sm',
+    lg: 'px-4 py-2.5 text-base'
+  }
+
+  const baseClasses = 'w-full border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors duration-200 appearance-none bg-white'
+  const errorClasses = error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300'
+  const disabledClasses = disabled ? 'bg-gray-50 cursor-not-allowed opacity-50' : 'cursor-pointer'
+
+  return (
+    <div className="relative w-full">
+         {label && (
+                <label 
+                    htmlFor={id} 
+                    className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                >
+                    {label}
+                    {required && <span className="text-red-500 ml-1">*</span>}
+                </label>
+            )}
+      <select
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        className={`${baseClasses} ${sizeClasses[size]} ${errorClasses} ${disabledClasses} ${className}`}
+        name={name}
+        id={id}
+        required={required}
+      >
+        {placeholder && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
+        {options.map((option) => (
+          <option 
+            key={option.value} 
+            value={option.value}
+            disabled={option.disabled}
+          >
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+        <ChevronDown className="w-4 h-4 text-gray-400" />
+      </div>
+      {error && (
+        <p className="mt-1 text-xs text-red-600">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export default Select

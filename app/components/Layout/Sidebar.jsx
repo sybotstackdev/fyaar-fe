@@ -1,0 +1,304 @@
+"use client"
+import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import React, { useState } from 'react'
+import { authService } from '../../services/authService'
+
+const Sidebar = ({ children }) => {
+   const [expandedItems, setExpandedItems] = useState(new Set())
+   const pathname = usePathname()
+   const router = useRouter()
+
+   const sidebarData = [
+      {
+         id: 1,
+         name: "Home",
+         link: "/dashboard/home",
+         roles: ['admin'],
+         icon: <HomeIcon className='w-5 h-5' />,
+         children: []
+      },
+      {
+         id: 3,
+         name: "Instructions",
+         link: "/dashboard/instructions",
+         roles: ['admin'],
+         icon: <Clipboard className='w-5 h-5' />,
+         children: []
+      },
+      {
+         id: 4,
+         name: "Plots",
+         link: "/dashboard/plots",
+         roles: ['admin'],
+         icon: <FlagIcon className='w-5 h-5' />,
+         children: []
+      },
+      {
+         id: 5,
+         name: "Author",
+         link: "/dashboard/author",
+         roles: ['admin'],
+         icon: <User2 className='w-5 h-5' />,
+         children: []
+      },
+      {
+         id: 2,
+         name: "Settings",
+         link: "/dashboard/settings/genres",
+         onActive: ["genres", "narratives", "spice-levels", "locations"],
+         roles: ['admin'],
+         icon: <Settings className='w-5 h-5' />,
+         children: [
+            {
+               id: 2.1,
+               name: "Genres",
+               link: "/dashboard/settings/genres",
+               roles: ['admin'],
+               icon: <Tag className='w-4 h-4' />
+            },
+            {
+               id: 2.2,
+               name: "Narratives",
+               link: "/dashboard/settings/narratives",
+               roles: ['admin'],
+               icon: <MessageSquare className='w-4 h-4' />
+            },
+            {
+               id: 2.3,
+               name: "Spice Levels",
+               link: "/dashboard/settings/spice-levels",
+               roles: ['admin'],
+               icon: <Flame className='w-4 h-4' />
+            },
+            {
+               id: 2.4,
+               name: "Locations",
+               link: "/dashboard/settings/locations",
+               roles: ['admin'],
+               icon: <MapPin className='w-4 h-4' />
+            }
+         ]
+      }, 
+      {
+         id: 6,
+         name: "Logout",
+         link: "/",
+         roles: ['admin'],
+         icon: <LogOut className='w-5 h-5' />,
+         children: []
+      },
+   ]
+
+   const toggleExpanded = (itemId) => {
+      const newExpanded = new Set(expandedItems)
+      if (newExpanded.has(itemId)) {
+         newExpanded.delete(itemId)
+      } else {
+         newExpanded.add(itemId)
+      }
+      setExpandedItems(newExpanded)
+   }
+
+   const handleLogout = async () => {
+      try {
+         // Call logout API
+         await authService.logout()
+
+         // Clear token from cookies
+         document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
+
+         // Redirect to login page
+         router.push('/login')
+      } catch (error) {
+         console.error('Logout error:', error)
+         // Even if API call fails, clear token and redirect
+         document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
+         router.push('/login')
+      }
+   }
+
+   const isActiveRoute = (link) => {
+      return pathname === link || pathname.startsWith(link + '/')
+   }
+
+   const isParentActive = (item) => {
+      if (isActiveRoute(item.link)) return true
+      if (item.children) {
+         return item.children.some(child => isActiveRoute(child.link))
+      }
+      return false
+   }
+
+   const renderSidebarItem = (item, level = 0) => {
+      const hasChildren = item.children && item.children.length > 0
+      const isExpanded = expandedItems.has(item.id)
+      const isActive = isActiveRoute(item.link)
+      const isParentActiveState = isParentActive(item)
+      const paddingLeft = level * 20
+
+      // Auto-expand parent if child is active
+      React.useEffect(() => {
+         if (isParentActiveState && hasChildren && !isExpanded) {
+            setExpandedItems(prev => new Set([...prev, item.id]))
+         }
+      }, [pathname, item.id, isParentActiveState, hasChildren, isExpanded])
+
+      return (
+         <li key={item.id} className='my-2'>
+            <div className="relative">
+               {hasChildren ? (
+                  <button
+                     onClick={() => toggleExpanded(item.id)}
+                     className={`w-full flex items-center p-3 text-gray-700 rounded-lg transition-all duration-200 group ${level > 0 ? 'ml-2' : ''
+                        } ${isParentActiveState
+                           ? 'bg-indigo-100 text-indigo-700 border-l-4 border-indigo-600'
+                           : 'hover:bg-indigo-50 hover:text-indigo-700'
+                        }`}
+                     style={{ paddingLeft: `${paddingLeft + 12}px` }}
+                  >
+                     <div className="flex items-center justify-between w-full">
+                        <div className="flex items-center">
+                           <div className={`${isParentActiveState
+                                 ? 'text-indigo-700'
+                                 : 'text-indigo-600 group-hover:text-indigo-700'
+                              }`}>
+                              {item.icon}
+                           </div>
+                           <span className="ms-3 font-medium text-sm">{item.name}</span>
+                        </div>
+                        <div className="transition-transform duration-200">
+                           {isExpanded ? (
+                              <ChevronDown className={`w-4 h-4 ${isParentActiveState
+                                    ? 'text-indigo-600'
+                                    : 'text-gray-500 group-hover:text-indigo-600'
+                                 }`} />
+                           ) : (
+                              <ChevronRight className={`w-4 h-4 ${isParentActiveState
+                                    ? 'text-indigo-600'
+                                    : 'text-gray-500 group-hover:text-indigo-600'
+                                 }`} />
+                           )}
+                        </div>
+                     </div>
+                  </button>
+               ) : (
+                  item.name === "Logout" ? (
+                     <button
+                        onClick={handleLogout}
+                        className={`flex items-center cursor-pointer p-3 text-gray-700 rounded-lg transition-all duration-200 group w-full ${level > 0 ? 'ml-2' : ''
+                           } hover:bg-red-50 hover:text-red-700`}
+                        style={{ paddingLeft: `${paddingLeft + 12}px` }}
+                     >
+                        <div className="text-red-600 group-hover:text-red-700">
+                           {item.icon}
+                        </div>
+                        <span className="ms-3 font-medium text-sm">{item.name}</span>
+                     </button>
+                  ) : (
+                     <Link
+                        href={item.link}
+                        className={`flex items-center p-3 text-gray-700 rounded-lg transition-all duration-200 group ${level > 0 ? 'ml-2' : ''
+                           } ${isActive
+                              ? 'bg-indigo-100 text-indigo-700 border-l-4 border-indigo-600'
+                              : 'hover:bg-indigo-50 hover:text-indigo-700'
+                           }`}
+                        style={{ paddingLeft: `${paddingLeft + 12}px` }}
+                     >
+                        <div className={`${isActive
+                              ? 'text-indigo-700'
+                              : 'text-indigo-600 group-hover:text-indigo-700'
+                           }`}>
+                           {item.icon}
+                        </div>
+                        <span className="ms-3 font-medium text-sm">{item.name}</span>
+                     </Link>
+                  )
+               )}
+            </div>
+
+            {hasChildren && (
+               <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                  }`}>
+                  <ul className="space-y-1 my-2 ml-4 border-l-2 border-indigo-100 pl-2">
+                     {item.children.map((child) => {
+                        const isChildActive = isActiveRoute(child.link)
+                        return (
+                           <li key={child.id} className="relative">
+                              <Link
+                                 href={child.link}
+                                 className={`flex items-center p-2.5 text-gray-600 rounded-md transition-all duration-200 group ${isChildActive
+                                       ? 'bg-indigo-50 text-indigo-700 border-l-2 border-indigo-500'
+                                       : 'hover:bg-indigo-50 hover:text-indigo-700'
+                                    }`}
+                              >
+                                 <div className={`${isChildActive
+                                       ? 'text-indigo-600'
+                                       : 'text-indigo-500 group-hover:text-indigo-600'
+                                    }`}>
+                                    {child.icon}
+                                 </div>
+                                 <span className="ms-3 font-medium text-sm">{child.name}</span>
+                                 <div className={`absolute left-0 top-1/2 transform -translate-y-1/2 w-1 h-1 rounded-full transition-opacity duration-200 ${isChildActive
+                                       ? 'bg-indigo-500 opacity-100'
+                                       : 'bg-indigo-300 opacity-0 group-hover:opacity-100'
+                                    }`}></div>
+                              </Link>
+                           </li>
+                        )
+                     })}
+                  </ul>
+               </div>
+            )}
+         </li>
+      )
+   }
+
+   return (
+      <div className="flex">
+         <aside
+            id="default-sidebar"
+            className="fixed top-0 left-0 z-40 w-64 h-screen transition-transform -translate-x-full sm:translate-x-0 bg-white border-r border-gray-200 shadow-lg"
+            aria-label="Sidebar"
+         >
+            <div className="h-full px-4 py-6 overflow-y-auto">
+               {/* Logo Section */}
+               <div className="mb-8">
+                  <Link
+                     className='flex items-center p-3 text-gray-900 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition-all duration-200 group'
+                     href={"/dashboard/home"}
+                  >
+                     <h3 className='text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent'>
+                        Fyaar
+                     </h3>
+                  </Link>
+               </div>
+
+               {/* Navigation Items */}
+               <nav>
+                  <ul className="space-y-1">
+                     {sidebarData.map((item) => renderSidebarItem(item))}
+                  </ul>
+               </nav>
+
+               {/* Bottom Section */}
+               <div className="absolute bottom-6 left-4 right-4">
+                  <div className="p-3 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg border border-indigo-100">
+                     <div className="text-xs text-gray-600 mb-1">Version 1.0</div>
+                     <div className="text-xs text-indigo-600 font-medium">Dashboard</div>
+                  </div>
+               </div>
+            </div>
+         </aside>
+
+         <main className="flex-1 min-h-screen bg-gray-50 sm:ml-64">
+            <div className="p-6">
+               {children}
+            </div>
+         </main>
+      </div>
+   )
+}
+
+export default Sidebar
