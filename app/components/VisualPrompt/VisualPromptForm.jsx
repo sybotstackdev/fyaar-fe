@@ -16,13 +16,13 @@ const VisualPromptForm = ({ setShowModal, formData, setFormData, isEdit = false,
         switch (name) {
             case 'name':
                 if (!value || value.trim() === '') {
-                    return 'Chapter Name is required'
+                    return 'Visual Prompt Name is required'
                 }
                 if (value.length < 3) {
-                    return 'Chapter Name must be at least 3 characters'
+                    return 'Visual Prompt Name must be at least 3 characters'
                 }
                 if (value.length > 50) {
-                    return 'Chapter Name must be less than 50 characters'
+                    return 'Visual Prompt Name must be less than 50 characters'
                 }
                 return ''
             case 'description':
@@ -91,8 +91,8 @@ const VisualPromptForm = ({ setShowModal, formData, setFormData, isEdit = false,
             {/* Form Fields */}
             <div className="space-y-4">
                 <Input
-                    label="Chapter Name"
-                    placeholder="Enter chapter name"
+                    label="Visual Prompt Name"
+                    placeholder="Visual Prompt name"
                     name="name"
                     value={formData.name || ''}
                     onChange={handleChange}
@@ -101,8 +101,8 @@ const VisualPromptForm = ({ setShowModal, formData, setFormData, isEdit = false,
                 />
 
                 <TextArea
-                    label="Chapter Description"
-                    placeholder="Enter Chapter Description"
+                    label="Visual Prompt Description"
+                    placeholder="Enter Visual Prompt Description"
                     name="description"
                     value={formData.description || ''}
                     onChange={handleChange}

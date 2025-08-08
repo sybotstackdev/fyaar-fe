@@ -48,10 +48,18 @@ const Login = () => {
             if (showOtp) {
                 const response = await verifyLoginOtp(formData.email, formData.otp)
                 if (response?.success) {
-                    const { token, refreshToken } = response
+                    const { token, refreshToken ,user} = response?.data
+                    if(user?.role !== "admin"){
+                        setToastMessage('You are not authorized to login')
+                        setToastType('error')
+                        setShowToast(true)
+                        return
+                    }
                     Cookies.set('token', token)
                     Cookies.set('refreshToken', refreshToken)
                     router.push('/dashboard/home')
+                    setToastMessage('Welcome to Fyaar')
+                    setShowToast(true)
                 } else {
                     setToastMessage(response?.message)
                     setToastType('error')

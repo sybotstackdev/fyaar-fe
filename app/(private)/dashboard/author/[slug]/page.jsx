@@ -13,7 +13,12 @@ const Page = () => {
   const router = useRouter()
   const [author, setAuthor] = useState(null)
   const [showEditModal, setShowEditModal] = useState(false)
-  const [formData, setFormData] = useState({})
+  const [formData, setFormData] = useState({
+    authorName: '',
+    penName: '',
+    writingStyle: '',
+    designStyle: ''
+  })
   const [toast, setToast] = useState(null)
   
   const { loading, buttonLoading, error, getAuthorById, updateAuthor } = useAuthorsApi()
@@ -28,7 +33,8 @@ const Page = () => {
         setFormData({
           authorName: response?.data?.authorName || '',
           penName: response?.data?.penName || '',
-          writingStyle: response?.data?.writingStyle || ''
+          writingStyle: response?.data?.writingStyle || '',
+          designStyle: response?.data?.designStyle || ''
         })
       }
     } catch (error) {
@@ -138,10 +144,6 @@ const Page = () => {
                 <p className="text-gray-600">View and manage author information</p>
               </div>
             </div>
-            {/* <Button onClick={handleEdit} className='flex items-center' disabled={buttonLoading}>
-              <Edit className="w-4 h-4 mr-2" />
-              Edit Author
-            </Button> */}
           </div>
         </div>
       </div>
@@ -198,6 +200,19 @@ const Page = () => {
                         <p className="text-gray-700 leading-relaxed text-xs">{author.writingStyle}</p>
                       ) : (
                         <p className="text-gray-500 italic text-xs">No writing style description provided</p>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-medium text-gray-900 mb-3 flex items-center">
+                      <FileText className="w-5 h-5 mr-2 text-gray-400" />
+                      Design Style
+                    </h3>
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      {author?.designStyle ? (
+                        <p className="text-gray-700 leading-relaxed text-xs">{author?.designStyle}</p>
+                      ) : (
+                        <p className="text-gray-500 italic text-xs">No design style description provided</p>
                       )}
                     </div>
                   </div>
