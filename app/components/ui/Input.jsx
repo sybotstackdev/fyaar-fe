@@ -14,9 +14,9 @@ const Input = ({
     className = '',
     ...props 
 }) => {
-    const baseClasses = 'bg-gray-50 border text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 bg-white'
+    const baseClasses = 'bg-gray-50 border text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 bg-white'
     
-    const errorClasses = error ? 'border-red-500 focus:ring-red-500 focus:border-red-500 dark:border-red-500 dark:focus:ring-red-500 dark:focus:border-red-500' : 'border-gray-300'
+    const errorClasses = error ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300'
     const disabledClasses = disabled ? 'opacity-50 cursor-not-allowed' : ''
     
     const classes = `${baseClasses} ${errorClasses} ${disabledClasses} ${className}`.trim()

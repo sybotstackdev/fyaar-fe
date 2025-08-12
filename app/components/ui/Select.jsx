@@ -21,7 +21,7 @@ const Select = ({
     lg: 'px-4 py-2.5 text-base'
   }
 
-  const baseClasses = 'w-full border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors duration-200 appearance-none bg-white'
+  const baseClasses = 'w-full border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors duration-200 appearance-none bg-white text-black'
   const errorClasses = error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300'
   const disabledClasses = disabled ? 'bg-gray-50 cursor-not-allowed opacity-50' : 'cursor-pointer'
 
@@ -30,7 +30,7 @@ const Select = ({
          {label && (
                 <label 
                     htmlFor={id} 
-                    className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                    className="block mb-2 text-sm font-medium text-gray-900"
                 >
                     {label}
                     {required && <span className="text-red-500 ml-1">*</span>}
