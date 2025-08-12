@@ -1,5 +1,5 @@
 "use client"
-import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon } from 'lucide-react'
+import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon, BookOpen } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import React, { useState } from 'react'
@@ -81,6 +81,14 @@ const Sidebar = ({ children }) => {
             }
          ]
       }, 
+      {
+         id: 7,
+         name: "Generate Book",
+         link: "/dashboard/generate-book",
+         roles: ['admin'],
+         icon: <BookOpen className='w-5 h-5' />,
+         children: []
+      },
       {
          id: 6,
          name: "Logout",
