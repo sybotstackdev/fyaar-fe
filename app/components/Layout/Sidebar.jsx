@@ -2,11 +2,12 @@
 import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon, BookOpen } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react' // Import useEffect
 import { authService } from '../../services/authService'
 
 const Sidebar = ({ children }) => {
    const [expandedItems, setExpandedItems] = useState(new Set())
+   const [isMounted, setIsMounted] = useState(false) // State to prevent hydration errors
    const pathname = usePathname()
    const router = useRouter()
 
@@ -80,7 +81,7 @@ const Sidebar = ({ children }) => {
                icon: <MapPin className='w-4 h-4' />
             }
          ]
-      }, 
+      },
       {
          id: 7,
          name: "Generate Book",
@@ -99,6 +100,37 @@ const Sidebar = ({ children }) => {
       },
    ]
 
+   // Set mounted state after initial render
+   useEffect(() => {
+      setIsMounted(true)
+   }, [])
+
+   // Auto-expand parent if a child route is active
+   useEffect(() => {
+      if (isMounted) {
+         let newExpanded = new Set(expandedItems)
+         let parentIdToExpand = null
+
+         sidebarData.forEach(item => {
+            if (item.children && item.children.length > 0) {
+               const isChildActive = item.children.some(child => pathname.startsWith(child.link))
+               if (isChildActive) {
+                  parentIdToExpand = item.id
+               }
+            }
+         })
+
+         if (parentIdToExpand && !expandedItems.has(parentIdToExpand)) {
+            newExpanded.add(parentIdToExpand)
+            setExpandedItems(newExpanded)
+         }
+      }
+   }, [pathname, isMounted]) // Rerun when pathname or mounted status changes
+
+   if (!isMounted) {
+      return null // Return null on the server and initial client render to prevent mismatch
+   }
+
    const toggleExpanded = (itemId) => {
       const newExpanded = new Set(expandedItems)
       if (newExpanded.has(itemId)) {
@@ -111,17 +143,11 @@ const Sidebar = ({ children }) => {
 
    const handleLogout = async () => {
       try {
-         // Call logout API
          await authService.logout()
-
-         // Clear token from cookies
          document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
-
-         // Redirect to login page
          router.push('/login')
       } catch (error) {
          console.error('Logout error:', error)
-         // Even if API call fails, clear token and redirect
          document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
          router.push('/login')
       }
@@ -146,12 +172,7 @@ const Sidebar = ({ children }) => {
       const isParentActiveState = isParentActive(item)
       const paddingLeft = level * 20
 
-      // Auto-expand parent if child is active
-      React.useEffect(() => {
-         if (isParentActiveState && hasChildren && !isExpanded) {
-            setExpandedItems(prev => new Set([...prev, item.id]))
-         }
-      }, [pathname, item.id, isParentActiveState, hasChildren, isExpanded])
+      // The problematic useEffect has been removed from here
 
       return (
          <li key={item.id} className='my-2'>

@@ -1,6 +1,6 @@
 import React from 'react'
 
-const Input = ({ 
+const Input = ({
     label,
     type = 'text',
     id,
@@ -12,20 +12,29 @@ const Input = ({
     disabled = false,
     error,
     className = '',
-    ...props 
+    size = 'md', // Add size prop
+    ...props
 }) => {
-    const baseClasses = 'bg-gray-50 border text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 bg-white'
+    // Add size classes to control padding and text size
+    const sizeClasses = {
+        sm: 'px-3 py-1.5 text-sm',
+        md: 'p-2.5 text-sm',
+        lg: 'px-4 py-3 text-base'
+    }
+
+    const baseClasses = 'bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full bg-white'
     
     const errorClasses = error ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300'
     const disabledClasses = disabled ? 'opacity-50 cursor-not-allowed' : ''
     
-    const classes = `${baseClasses} ${errorClasses} ${disabledClasses} ${className}`.trim()
+    // Apply size class
+    const classes = `${baseClasses} ${sizeClasses[size]} ${errorClasses} ${disabledClasses} ${className}`.trim()
     
     return (
         <div className="w-full">
             {label && (
-                <label 
-                    htmlFor={id} 
+                <label
+                    htmlFor={id}
                     className="block mb-2 text-sm font-medium text-gray-900 "
                 >
                     {label}
