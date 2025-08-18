@@ -15,7 +15,7 @@ import { Tag, MessageSquare, User2, MapPin, Flame, Flag, BookText } from 'lucide
 
 const GenerateBook = () => {
     const iconsDefaultClasses = "w-5 h-5 text-gray-500";
-    const storyOptionsConfig = {
+    const storyOptionsConfig = useMemo(() => ({
         genres: {
             title: 'Genre',
             icon: <Tag className={iconsDefaultClasses} />,
@@ -72,7 +72,7 @@ const GenerateBook = () => {
             mapResponse: item => ({ id: item._id, name: item.optionLabel }),
             defaultSelectionMode: 'multi-select',
         },
-    }
+    }), [])
 
     const [viewMode, setViewMode] = useState('selection')
 
@@ -98,7 +98,7 @@ const GenerateBook = () => {
     const spiceMoodApi = useSpicemoodApi()
     const endingApi = useEndingApi()
 
-    const apiHooks = {
+    const apiHooks = useMemo(() => ({
         genres: genreApi,
         plots: plotApi,
         narratives: narrativeApi,
@@ -106,7 +106,7 @@ const GenerateBook = () => {
         locations: locationApi,
         spiceAndMood: spiceMoodApi,
         endings: endingApi,
-    }
+    }), [genreApi, plotApi, narrativeApi, authorApi, locationApi, spiceMoodApi, endingApi])
 
     const fetchAllData = useCallback(async () => {
         const queryParams = { isActive: true, limit: 100 }
@@ -115,13 +115,13 @@ const GenerateBook = () => {
             const config = storyOptionsConfig[key]
 
             if (!config.useApiHook) {
-                 setStoryData(prev => ({ 
-                    ...prev, 
-                    [key]: { ...prev[key], options: config.staticOptions || [], isLoading: false } 
+                setStoryData(prev => ({
+                    ...prev,
+                    [key]: { ...prev[key], options: config.staticOptions || [], isLoading: false }
                 }))
                 continue
             }
-            
+
             const apiHook = apiHooks[key]
             const fetchFunction = apiHook[config.fetchFunctionKey]
 
@@ -148,8 +148,6 @@ const GenerateBook = () => {
         setStoryData(prev => {
             let newState = { ...prev };
 
-            // Update the current category's state
-            // For plots, newSelection from PlotSelectionCard is authoritative
             newState[key] = {
                 ...prev[key],
                 selected: newSelection,
@@ -157,12 +155,10 @@ const GenerateBook = () => {
                 error: mode === 'random' ? '' : (newSelection.length === 0 ? `Please select at least one ${storyOptionsConfig[key].title.toLowerCase()}.` : '')
             };
 
-            // Special handling for genres impacting plots
             if (key === 'genres') {
                 const prevGenreMode = prev.genres.selectionMode;
                 const currentGenreMode = mode;
 
-                // Update genres state first (using newState for genres, not prev.genres)
                 newState.genres = {
                     ...prev.genres,
                     selected: newSelection,
@@ -170,15 +166,12 @@ const GenerateBook = () => {
                     error: mode === 'random' ? '' : (newSelection.length === 0 ? `Please select at least one ${storyOptionsConfig.genres.title.toLowerCase()}.` : '')
                 };
 
-                // Recalculate plots relevant to the NEW genre selection (using newState.genres.selected)
                 const newSelectedGenreIds = new Set(newState.genres.selected);
                 const currentAllPlotsOptions = prev.plots.options;
                 const plotsRelevantToNewGenres = currentAllPlotsOptions.filter(plot => newSelectedGenreIds.has(plot.genre));
                 const relevantPlotIds = plotsRelevantToNewGenres.map(plot => plot.id);
 
-                // Apply plot logic based on genre changes
                 if (currentGenreMode === 'random' && prevGenreMode !== 'random') {
-                    // If genres switch to random, force plots to random and clear
                     newState.plots = {
                         ...prev.plots,
                         selected: [],
@@ -186,7 +179,6 @@ const GenerateBook = () => {
                         error: ''
                     };
                 } else if (currentGenreMode !== 'random' && prevGenreMode === 'random') {
-                    // If genres switch from random, reset plots to multi-select and clear
                     newState.plots = {
                         ...prev.plots,
                         selected: [],
@@ -194,8 +186,6 @@ const GenerateBook = () => {
                         error: `Please select at least one ${storyOptionsConfig.plots.title.toLowerCase()}.`
                     };
                 } else if (currentGenreMode !== 'random') {
-                    // Normal genre selection change (not related to random mode switch for genres)
-                    // If plots were in 'select-all' mode, re-apply 'select-all' logic based on NEW genres
                     if (prev.plots.selectionMode === 'select-all') {
                         newState.plots = {
                             ...prev.plots,
@@ -204,7 +194,6 @@ const GenerateBook = () => {
                             error: ''
                         };
                     }
-                    // If plots were in 'multi-select' mode, filter existing selected plots
                     else if (prev.plots.selectionMode === 'multi-select') {
                         const plotsToKeep = prev.plots.selected.filter(plotId => relevantPlotIds.includes(plotId));
                         newState.plots = {
@@ -216,7 +205,6 @@ const GenerateBook = () => {
                 }
             }
 
-            // Remove all debugging console logs
             return newState;
         });
     }
@@ -227,11 +215,9 @@ const GenerateBook = () => {
             if (category.isLoading) {
                 return true;
             }
-            // A category is valid if it has selections OR its mode is 'random'
             if (category.selected.length === 0 && category.selectionMode !== 'random') {
                 return true;
             }
-            // Special check for plots: if genres are selected and plots are NOT random, plots must cover those genres
             if (key === 'plots' && storyData.genres.selected.length > 0 && category.selectionMode !== 'random') {
                 const selectedGenreIds = new Set(storyData.genres.selected);
                 const selectedPlotGenres = new Set(
@@ -243,7 +229,7 @@ const GenerateBook = () => {
 
                 for (const genreId of selectedGenreIds) {
                     if (!selectedPlotGenres.has(genreId)) {
-                        return true; // Disable if a selected genre has no corresponding selected plot
+                        return true;
                     }
                 }
             }
@@ -289,7 +275,7 @@ const GenerateBook = () => {
                                 error={data.error}
                                 isLoading={data.isLoading}
                                 currentModeFromParent={data.selectionMode}
-                                isModeControlledByParent={storyData.genres.selectionMode === 'random'} // New prop
+                                isModeControlledByParent={storyData.genres.selectionMode === 'random'}
                             />
                         ) : (
                             <SelectionCard

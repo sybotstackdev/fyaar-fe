@@ -87,17 +87,17 @@ const SelectionCard = ({
   }
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
-      {/* Responsive Header */}
+    <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200 max-h-[500px] overflow-y-auto">
+      
       <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-5 lg:mb-10 gap-4">
-        {/* Title: Full width on mobile, 50% on medium screens and up */}
+        
         <div className="w-full md:w-1/2">
             <div className="flex items-center gap-2">
                 {icon && <div>{icon}</div>}
                 <h2 className="text-xl font-semibold text-gray-800 truncate">{title}</h2>
             </div>
         </div>
-        {/* Controls: Stacked on mobile, horizontal on medium screens and up */}
+        
         <div className="w-full md:w-1/2 flex flex-col md:flex-row items-center gap-2">
             {showSearch && (
                 <div className="w-full md:flex-1">
@@ -108,7 +108,7 @@ const SelectionCard = ({
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full"
                         size="sm"
-                        disabled={selectionMode === 'random'} // Disable search in random mode
+                        disabled={selectionMode === 'random'}
                     />
                 </div>
             )}

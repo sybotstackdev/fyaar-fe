@@ -15,19 +15,17 @@ const PreviewScreen = ({ storyData, storyOptionsConfig, onBack, onSubmit }) => {
             return
         }
 
-        // Constructing the payload for submission
         const submissionData = {
             batchName,
             bookCount: Number(bookCount),
             selections: Object.entries(storyData).reduce((acc, [key, value]) => {
                 const categoryPayload = {
                     mode: value.selectionMode,
-                    items: [], // Default empty, will be populated for 'multi-select'
+                    items: [],
                 };
 
                 if (value.selectionMode === 'multi-select') {
                     if (key === 'plots') {
-                        // Special handling for plots: group by genre for payload
                         const plotsByGenreForPayload = value.selected.reduce((plotAcc, plotId) => {
                             const plot = value.options.find(opt => opt.id === plotId);
                             if (plot) {
@@ -38,17 +36,14 @@ const PreviewScreen = ({ storyData, storyOptionsConfig, onBack, onSubmit }) => {
                             }
                             return plotAcc;
                         }, {});
-                        categoryPayload.items = plotsByGenreForPayload; // Store as object grouped by genreId
+                        categoryPayload.items = plotsByGenreForPayload;
                     } else {
-                        // For other multi-select categories, send array of { id, name }
                         categoryPayload.items = value.selected.map(id => {
                             const option = value.options.find(opt => opt.id === id);
                             return { id: option.id, name: option ? option.name : 'Unknown' };
                         });
                     }
                 }
-                // For 'select-all' and 'random' modes, the 'items' array remains empty,
-                // and the backend will use the 'mode' to determine actions.
 
                 acc[key] = categoryPayload;
                 return acc;
@@ -63,19 +58,16 @@ const PreviewScreen = ({ storyData, storyOptionsConfig, onBack, onSubmit }) => {
         setBookCount(isNaN(value) ? '' : value)
     }
 
-    // Calculate plots grouped by genre specifically for display in PreviewScreen
     const plotsGroupedByGenre = useMemo(() => {
         if (storyData.plots && storyData.genres) {
             const selectedGenreIds = new Set(storyData.genres.selected);
             let plotsToConsider = [];
 
             if (storyData.plots.selectionMode === 'select-all') {
-                // If 'select-all' is chosen, show all plots that belong to selected genres
                 plotsToConsider = storyData.plots.options.filter(plot =>
                     selectedGenreIds.has(plot.genre)
                 );
             } else {
-                // For 'multi-select', show only the explicitly selected plots that belong to selected genres
                 plotsToConsider = storyData.plots.selected
                     .map(id => storyData.plots.options.find(opt => opt.id === id))
                     .filter(Boolean)
@@ -93,7 +85,7 @@ const PreviewScreen = ({ storyData, storyOptionsConfig, onBack, onSubmit }) => {
             }, {});
         }
         return {};
-    }, [storyData.plots, storyData.genres.selected]); // Add storyData.genres.selected as a dependency
+    }, [storyData.plots, storyData.genres.selected]);
 
 
     return (
@@ -103,7 +95,6 @@ const PreviewScreen = ({ storyData, storyOptionsConfig, onBack, onSubmit }) => {
                 <p className="text-gray-600 mt-2">Review your selections before generating the batch.</p>
             </div>
 
-            {/* Selections Summary */}
             <div className="space-y-4">
                 {Object.entries(storyData).map(([key, data]) => (
                     <div key={key} className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
@@ -113,7 +104,7 @@ const PreviewScreen = ({ storyData, storyOptionsConfig, onBack, onSubmit }) => {
                                 <span className="bg-gray-100 text-gray-700 text-sm font-medium px-3 py-1 rounded-full italic">
                                     Random Selection
                                 </span>
-                            ) : key === 'plots' ? ( // Special rendering for plots, now combines multi-select and select-all display
+                            ) : key === 'plots' ? (
                                 Object.keys(plotsGroupedByGenre).length > 0 ? (
                                     Object.entries(plotsGroupedByGenre).map(([genreId, plotsInGenre]) => {
                                         const genre = storyData.genres.options.find(g => g.id === genreId);
@@ -137,7 +128,7 @@ const PreviewScreen = ({ storyData, storyOptionsConfig, onBack, onSubmit }) => {
                                         No selection
                                     </span>
                                 )
-                            ) : data.selected.length > 0 ? ( // For other categories (genres, narratives, etc.)
+                            ) : data.selected.length > 0 ? (
                                 (data.selectionMode === 'select-all' ? data.options : data.selected.map(id => data.options.find(opt => opt.id === id)).filter(Boolean)).map(option => (
                                     <span key={option.id} className="bg-indigo-100 text-indigo-800 text-sm font-medium px-3 py-1 rounded-full">
                                         {option.name}

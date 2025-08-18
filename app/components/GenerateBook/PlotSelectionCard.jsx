@@ -8,24 +8,22 @@ const PlotSelectionCard = ({
     title,
     icon,
     allPlots,
-    selectedGenres, // Array of selected genre IDs
-    allGenres, // Array of { id, name } for all genres
-    selectedPlots, // Array of selected plot IDs
-    onPlotSelectionChange, // Now also passes selected mode
+    selectedGenres,
+    allGenres,
+    selectedPlots,
+    onPlotSelectionChange,
     error,
     isLoading,
-    currentModeFromParent, // New prop to receive selection mode from parent
-    isModeControlledByParent // NEW: indicates if genre forces plot mode
+    currentModeFromParent,
+    isModeControlledByParent
 }) => {
     const [activeGenreId, setActiveGenreId] = useState(null)
     const [searchTerm, setSearchTerm] = useState('')
-    const [selectionMode, setSelectionMode] = useState(currentModeFromParent || 'multi-select') // Initialize with parent mode
+    const [selectionMode, setSelectionMode] = useState(currentModeFromParent || 'multi-select')
 
-    // Sync internal mode with parent's mode if parent changes it
     useEffect(() => {
         if (currentModeFromParent && currentModeFromParent !== selectionMode) {
             setSelectionMode(currentModeFromParent)
-            // If parent forces 'random', clear internal search and active genre
             if (currentModeFromParent === 'random') {
                 setSearchTerm('');
                 setActiveGenreId(null);
@@ -33,7 +31,6 @@ const PlotSelectionCard = ({
         }
     }, [currentModeFromParent])
 
-    // Set the first selected genre as active by default or if selected genres change
     useEffect(() => {
         if (selectedGenres.length > 0 && !selectedGenres.includes(activeGenreId)) {
             setActiveGenreId(selectedGenres[0])
@@ -42,17 +39,15 @@ const PlotSelectionCard = ({
         }
     }, [selectedGenres, activeGenreId])
 
-    // NEW: Auto-select plots if 'Select All' mode is active and selectedGenres change
     useEffect(() => {
         if (selectionMode === 'select-all' && !isModeControlledByParent) {
             console.log('PlotSelectionCard useEffect for select-all. Current selectedGenres:', selectedGenres, 'Computed allRelevantPlots:', allRelevantPlots);
             handleSelectAllRelevantPlots();
         }
-    }, [selectedGenres, selectionMode, isModeControlledByParent, allPlots]); // Added allPlots as dependency as well
+    }, [selectedGenres, selectionMode, isModeControlledByParent, allPlots]);
 
     const handlePlotClick = (plotId) => {
         let newMode = selectionMode;
-        // If currently in 'random' mode or 'select-all' and deselecting, switch to 'multi-select'
         if (selectionMode === 'random' || (selectionMode === 'select-all' && selectedPlots.includes(plotId))) {
             newMode = 'multi-select';
         }
@@ -61,8 +56,8 @@ const PlotSelectionCard = ({
             ? selectedPlots.filter(id => id !== plotId)
             : [...selectedPlots, plotId]
         
-        setSelectionMode(newMode); // Update local state for immediate feedback
-        onPlotSelectionChange(newSelectedPlots, newMode) // Pass selectionMode
+        setSelectionMode(newMode);
+        onPlotSelectionChange(newSelectedPlots, newMode)
     }
 
     const plotsForActiveGenre = useMemo(() => {
@@ -70,7 +65,6 @@ const PlotSelectionCard = ({
         return allPlots.filter(plot => plot.genre === activeGenreId)
     }, [activeGenreId, allPlots])
 
-    // New: all plots that belong to currently selected genres
     const allRelevantPlots = useMemo(() => {
         if (selectedGenres.length === 0) return [];
         const selectedGenreSet = new Set(selectedGenres);
@@ -93,28 +87,26 @@ const PlotSelectionCard = ({
     const handleDeselectAllRelevantPlots = () => {
         const relevantPlotIdsSet = new Set(allRelevantPlots.map(plot => plot.id))
         const newSelectedPlots = selectedPlots.filter(id => !relevantPlotIdsSet.has(id))
-        onPlotSelectionChange(newSelectedPlots, 'multi-select') // Pass mode
+        onPlotSelectionChange(newSelectedPlots, 'multi-select')
     }
     
     const handleSelectionModeChange = (e) => {
         const mode = e.target.value
-        setSelectionMode(mode) // Update internal state
+        setSelectionMode(mode)
         
         if (mode === 'select-all') {
-            handleSelectAllRelevantPlots() // Call the new function
+            handleSelectAllRelevantPlots()
         } else if (mode === 'multi-select') {
-             // If currently all relevant plots are selected and switching to multi-select, deselect them.
-            if (allRelevantPlots.every(p => selectedPlots.includes(p.id))) { // Check against allRelevantPlots
-                handleDeselectAllRelevantPlots() // Call the new function
+            if (allRelevantPlots.every(p => selectedPlots.includes(p.id))) {
+                handleDeselectAllRelevantPlots()
             }
         } else if (mode === 'random') {
-            onPlotSelectionChange([], 'random') // Clear selections and set mode
+            onPlotSelectionChange([], 'random')
         }
     }
 
     return (
-        <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
-            {/* Header */}
+        <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200 h-[500px] max-h-[500px] overflow-y-auto">
             <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-4 gap-4">
                 <div className="w-full md:w-1/2">
                     <div className="flex items-center gap-2">
@@ -130,7 +122,7 @@ const PlotSelectionCard = ({
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             size="sm"
-                            disabled={selectionMode === 'random' || isModeControlledByParent} // Disable search in random mode or if controlled
+                            disabled={selectionMode === 'random' || isModeControlledByParent}
                         />
                     </div>
                     <div className="w-full md:flex-1">
@@ -138,18 +130,18 @@ const PlotSelectionCard = ({
                             options={[
                                 { label: 'Multi Select', value: 'multi-select' },
                                 { label: 'Select All', value: 'select-all' },
-                                { label: 'Random', value: 'random' } // Added Random option
+                                { label: 'Random', value: 'random' }
                             ]}
                             value={selectionMode}
                             onChange={handleSelectionModeChange}
                             size="sm"
-                            disabled={isModeControlledByParent} // Disable dropdown if mode is controlled by parent (genre)
+                            disabled={isModeControlledByParent}
                         />
                     </div>
                 </div>
             </div>
 
-            {/* Selected Genres Tabs */}
+            
             <div className="flex flex-wrap items-center gap-2 border-b-2 border-gray-100 pb-4 mb-4">
                 {selectedGenres.length === 0 && (
                     <p className="text-gray-500 text-sm italic">No genres selected. Select a genre to see related plots.</p>
@@ -165,7 +157,7 @@ const PlotSelectionCard = ({
                                 ? 'bg-indigo-600 text-white'
                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             } ${selectionMode === 'random' || isModeControlledByParent ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            disabled={selectionMode === 'random' || isModeControlledByParent} // Disable genre tabs in random mode or if controlled
+                            disabled={selectionMode === 'random' || isModeControlledByParent}
                         >
                             {genre.name}
                         </button>
@@ -173,10 +165,10 @@ const PlotSelectionCard = ({
                 })}
             </div>
 
-            {/* Plots Grid */}
+           
             {isLoading ? (
                 <div className="text-center text-gray-500">Loading plots...</div>
-            ) : ( // Removed conditional for selectionMode === 'random' here
+            ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 max-h-60 overflow-y-auto pr-2">
                     {filteredPlots.length > 0 ? (
                         filteredPlots.map((plot) => (
@@ -185,7 +177,7 @@ const PlotSelectionCard = ({
                                 label={plot.name}
                                 isSelected={selectedPlots.includes(plot.id)}
                                 onClick={() => handlePlotClick(plot.id)}
-                                disabled={selectionMode === 'random' || isModeControlledByParent} // Disable if random mode or if controlled
+                                disabled={selectionMode === 'random' || isModeControlledByParent}
                             />
                         ))
                     ) : (
