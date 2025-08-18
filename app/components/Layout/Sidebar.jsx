@@ -79,7 +79,14 @@ const Sidebar = ({ children }) => {
                link: "/dashboard/settings/locations",
                roles: ['admin'],
                icon: <MapPin className='w-4 h-4' />
-            }
+            },
+            {
+               id: 2.5,
+               name: "Endings",
+               link: "/dashboard/settings/endings",
+               roles: ['admin'],
+               icon: <FlagIcon className='w-4 h-4' />
+            },
          ]
       },
       {
