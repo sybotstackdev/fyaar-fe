@@ -9,6 +9,7 @@ import { useAuthorsApi } from '../../../hooks/apiServiceHooks/useAuthorsApi'
 import useLocationsApi from '../../../hooks/apiServiceHooks/useLocationsApi'
 import { useSpicemoodApi } from '../../../hooks/apiServiceHooks/useSpicemoodApi'
 import { usePlotApi } from '../../../hooks/apiServiceHooks/usePlotApi' // Import plot API
+import { useEndingApi } from '../../../hooks/apiServiceHooks/useEndingApi' // Import ending API
 import Button from '../../../components/ui/Button'
 import { Tag, MessageSquare, User2, MapPin, Flame, Flag, BookText } from 'lucide-react' // Added BookText for plots
 
@@ -61,13 +62,9 @@ const Page = () => {
         endings: {
             title: 'Ending',
             icon: <Flag className={iconsDefaultClasses} />,
-            isStatic: true,
-            staticOptions: [
-                { id: 'happy', name: 'Happy Ending' },
-                { id: 'sad', name: 'Sad Ending' },
-                { id: 'ambiguous', name: 'Ambiguous Ending' },
-                { id: 'cliffhanger', name: 'Cliffhanger' },
-            ],
+            useApiHook: useEndingApi,
+            fetchFunctionKey: 'getAllEndings',
+            mapResponse: item => ({ id: item._id, name: item.optionLabel }),
         },
     }
 
@@ -92,6 +89,7 @@ const Page = () => {
     const authorApi = useAuthorsApi()
     const locationApi = useLocationsApi()
     const spiceMoodApi = useSpicemoodApi()
+    const endingApi = useEndingApi()
 
     const apiHooks = {
         genres: genreApi,
@@ -100,6 +98,7 @@ const Page = () => {
         authors: authorApi,
         locations: locationApi,
         spiceAndMood: spiceMoodApi,
+        endings: endingApi,
     }
 
     const fetchAllData = useCallback(async () => {
