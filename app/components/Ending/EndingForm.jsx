@@ -37,7 +37,7 @@ const EndingForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
                 return ''
         }
     }
-
+    
     const handleChange = (e) => {
         let { name, value } = e.target
         if (name === "isActive") {
@@ -82,7 +82,11 @@ const EndingForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
             } else {
                 showToast(isEdit ? 'Ending updated successfully!' : 'Ending created successfully!', 'success')
                 setError({})
-                setFormData({})
+                setFormData({
+                    optionLabel: '',
+                    description: '',
+                    isActive: false
+                })
                 setShowModal(false)
                 getEndingData(1, '') // Reset to first page after create/update
             }
