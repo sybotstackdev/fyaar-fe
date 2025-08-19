@@ -1,23 +1,23 @@
 import { useCallback, useState } from 'react'
 import useApiCall from '../../lib/apicall'
-import { endingService } from '../../services'
+import { tagService } from '../../services'
 
-export const useEndingApi = () => {
+export const useTagsApi = () => {
     const { apiCall, loading, error } = useApiCall()
     const [buttonLoading, setButtonLoading] = useState(false)
     
-    const getAllEndings = useCallback(async (query = {}) => {
-        return await apiCall(endingService.getAllEndings, query)
+    const getAllTags = useCallback(async (query = {}) => {
+        return await apiCall(tagService.getAllTags, query)
     }, [apiCall])
 
-    const getEndingById = useCallback(async (id) => {
-        return await apiCall(endingService.getEndingById, id)
+    const getTagById = useCallback(async (id) => {
+        return await apiCall(tagService.getTagById, id)
     }, [apiCall])
 
-    const createEnding = useCallback(async (endingData) => {
+    const createTag = useCallback(async (tagData) => {
         setButtonLoading(true)
         try {
-            const result = await apiCall(endingService.createEnding, endingData)
+            const result = await apiCall(tagService.createTag, tagData)
             
             return result
         } finally {
@@ -26,21 +26,21 @@ export const useEndingApi = () => {
     }, [apiCall])
 
 
-    const updateEnding = useCallback(async (id, endingData) => {
+    const updateTag = useCallback(async (id, tagData) => {
         setButtonLoading(true)
         try {
 
-            const result = await apiCall(endingService.updateEnding, id, endingData)
+            const result = await apiCall(tagService.updateTag, id, tagData)
             return result
         } finally {
             setButtonLoading(false)
         }
     }, [apiCall])
 
-    const deleteEnding = useCallback(async (id) => {
+    const deleteTag = useCallback(async (id) => {
         setButtonLoading(true)
         try {
-            const result = await apiCall(endingService.deleteEnding, id)
+            const result = await apiCall(tagService.deleteTag, id)
             return result
         } finally {
             setButtonLoading(false)
@@ -51,10 +51,10 @@ export const useEndingApi = () => {
         loading,           // For page loading
         buttonLoading,     // For button loading
         error,
-        getAllEndings,
-        getEndingById,
-        createEnding,
-        updateEnding,
-        deleteEnding,
+        getAllTags,
+        getTagById,
+        createTag,
+        updateTag,
+        deleteTag,
     }
 } 
