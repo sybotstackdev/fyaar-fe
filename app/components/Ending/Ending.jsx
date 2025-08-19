@@ -146,6 +146,12 @@ const Ending = () => {
     setEndingToDelete(null)
   }
 
+  const handleUpdateSuccess = (updatedEnding) => {
+    setEndings((prevEndings) =>
+      prevEndings.map((ending) => (ending.id === updatedEnding.id ? updatedEnding : ending))
+    )
+  }
+
   const handleRowClick = (ending) => {
     // Navigate to the detail page using slug or ID
     router.push(`/dashboard/settings/endings/${ending.id}`)
@@ -369,6 +375,7 @@ const Ending = () => {
             getEndingData={getEndingData}
             showToast={showToast}
             endingId={endingId}
+            onUpdateSuccess={handleUpdateSuccess}
           />
         </SideModal>
       )}

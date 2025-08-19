@@ -6,7 +6,7 @@ import Button from '../ui/Button'
 import Select from '../ui/Select'
 
 
-const EndingForm = ({ setShowModal, formData, setFormData, isEdit = false, showToast, getEndingData, endingId }) => {
+const EndingForm = ({ setShowModal, formData, setFormData, isEdit = false, showToast, getEndingData, endingId, onUpdateSuccess }) => {
 
     const { createEnding, buttonLoading, updateEnding } = useEndingApi()
     const [error, setError] = useState({})
@@ -88,7 +88,11 @@ const EndingForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
                     isActive: false
                 })
                 setShowModal(false)
-                getEndingData(1, '') // Reset to first page after create/update
+                if (isEdit && onUpdateSuccess) {
+                    onUpdateSuccess(response.data)
+                } else if (getEndingData) {
+                    getEndingData(1, '') // Reset to first page after create/update
+                }
             }
         } catch (error) {
             showToast(error?.message || 'An error occurred', 'error')

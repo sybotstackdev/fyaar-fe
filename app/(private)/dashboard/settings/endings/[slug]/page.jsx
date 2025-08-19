@@ -50,10 +50,15 @@ const Page = () => {
     setShowEditModal(true)
   }
 
-  const handleUpdateSuccess = () => {
+  const handleUpdateSuccess = (updatedEnding) => {
     showToast('Ending updated successfully!', 'success')
     setShowEditModal(false)
-    fetchEnding() // Refresh the data
+    setEnding(updatedEnding)
+    setFormData({
+      optionLabel: updatedEnding?.optionLabel || '',
+      description: updatedEnding?.description || '',
+      isActive: updatedEnding?.isActive || false
+    })
   }
 
   const getStatusVariant = (status) => {
@@ -275,7 +280,7 @@ const Page = () => {
             isEdit={true}
             showToast={showToast}
             endingId={ending.id}
-            getEndingData={() => handleUpdateSuccess()}
+            onUpdateSuccess={handleUpdateSuccess}
           />
         </SideModal>
       )}

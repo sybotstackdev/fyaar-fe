@@ -15,7 +15,6 @@ const Page = () => {
     const [showEditModal, setShowEditModal] = useState(false)
     const [formData, setFormData] = useState({})
     const [toast, setToast] = useState(null)
-
     const { loading, buttonLoading, error, getTagById, updateTag } = useTagsApi()
 
     const fetchTag = async () => {
@@ -49,10 +48,14 @@ const Page = () => {
         setShowEditModal(true)
     }
 
-    const handleUpdateSuccess = () => {
+    const handleUpdateSuccess = (updatedTag) => {
         showToast('Tag updated successfully!', 'success')
         setShowEditModal(false)
-        fetchTag() // Refresh the data
+        setTag(updatedTag)
+        setFormData({
+            name: updatedTag?.name || '',
+            isActive: updatedTag?.isActive || false
+        })
     }
 
     const getStatusVariant = (status) => {
@@ -254,7 +257,7 @@ const Page = () => {
                         isEdit={true}
                         showToast={showToast}
                         tagId={tag.id}
-                        getTagData={() => handleUpdateSuccess()}
+                        onUpdateSuccess={handleUpdateSuccess}
                     />
                 </SideModal>
             )}

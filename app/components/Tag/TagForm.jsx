@@ -6,7 +6,7 @@ import Button from '../ui/Button'
 import Select from '../ui/Select'
 
 
-const TagForm = ({ setShowModal, formData, setFormData, isEdit = false, showToast, getTagData, tagId }) => {
+const TagForm = ({ setShowModal, formData, setFormData, isEdit = false, showToast, getTagData, tagId, onUpdateSuccess }) => {
 
     const { createTag, buttonLoading, updateTag } = useTagsApi()
     const [error, setError] = useState({})
@@ -81,7 +81,11 @@ const TagForm = ({ setShowModal, formData, setFormData, isEdit = false, showToas
                     isActive: false
                 })
                 setShowModal(false)
-                getTagData(1, '') // Reset to first page after create/update
+                if (isEdit && onUpdateSuccess) {
+                    onUpdateSuccess(response.data)
+                } else if (getTagData) {
+                    getTagData(1, '') // Reset to first page after create/update
+                }
             }
         } catch (error) {
             showToast(error?.message || 'An error occurred', 'error')

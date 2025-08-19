@@ -143,6 +143,12 @@ const Tag = () => {
         setTagToDelete(null)
     }
 
+    const handleUpdateSuccess = (updatedTag) => {
+        setTags((prevTags) =>
+            prevTags.map((tag) => (tag.id === updatedTag.id ? updatedTag : tag))
+        )
+    }
+
     const handleRowClick = (tag) => {
         // Navigate to the detail page using slug or ID
         router.push(`/dashboard/settings/tags/${tag.id}`)
@@ -353,6 +359,7 @@ const Tag = () => {
                         getTagData={getTagData}
                         showToast={showToast}
                         tagId={tagId}
+                        onUpdateSuccess={handleUpdateSuccess}
                     />
                 </SideModal>
             )}
