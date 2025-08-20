@@ -1,5 +1,5 @@
 "use client"
-import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon, BookOpen } from 'lucide-react'
+import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon, BookOpen, UploadCloud } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import React, { useState, useEffect } from 'react' // Import useEffect
@@ -98,11 +98,34 @@ const Sidebar = ({ children }) => {
       },
       {
          id: 7,
-         name: "Generate Book",
-         link: "/dashboard/generate-book",
+         name: "Manage Books",
+         link: "/dashboard/books",
+         onActive: ["books", "upload", "generate"],
          roles: ['admin'],
          icon: <BookOpen className='w-5 h-5' />,
-         children: []
+         children: [
+            {
+               id: 7.1,
+               name: "View Books",
+               link: "/dashboard/books/view",
+               roles: ['admin'],
+               icon: <BookOpen className='w-5 h-5' />
+            },
+            {
+               id: 7.2,
+               name: "Upload Book",
+               link: "/dashboard/books/upload",
+               roles: ['admin'],
+               icon: <UploadCloud className='w-5 h-5' />,
+            },
+            {
+               id: 7.3,
+               name: "Generate Book",
+               link: "/dashboard/books/generate",
+               roles: ['admin'],
+               icon: <UploadCloud className='w-5 h-5' />
+            }
+         ]
       },
       {
          id: 6,
@@ -204,8 +227,8 @@ const Sidebar = ({ children }) => {
                      <div className="flex items-center justify-between w-full">
                         <div className="flex items-center">
                            <div className={`${isParentActiveState
-                                 ? 'text-indigo-700'
-                                 : 'text-indigo-600 group-hover:text-indigo-700'
+                              ? 'text-indigo-700'
+                              : 'text-indigo-600 group-hover:text-indigo-700'
                               }`}>
                               {item.icon}
                            </div>
@@ -214,13 +237,13 @@ const Sidebar = ({ children }) => {
                         <div className="transition-transform duration-200">
                            {isExpanded ? (
                               <ChevronDown className={`w-4 h-4 ${isParentActiveState
-                                    ? 'text-indigo-600'
-                                    : 'text-gray-500 group-hover:text-indigo-600'
+                                 ? 'text-indigo-600'
+                                 : 'text-gray-500 group-hover:text-indigo-600'
                                  }`} />
                            ) : (
                               <ChevronRight className={`w-4 h-4 ${isParentActiveState
-                                    ? 'text-indigo-600'
-                                    : 'text-gray-500 group-hover:text-indigo-600'
+                                 ? 'text-indigo-600'
+                                 : 'text-gray-500 group-hover:text-indigo-600'
                                  }`} />
                            )}
                         </div>
@@ -250,8 +273,8 @@ const Sidebar = ({ children }) => {
                         style={{ paddingLeft: `${paddingLeft + 12}px` }}
                      >
                         <div className={`${isActive
-                              ? 'text-indigo-700'
-                              : 'text-indigo-600 group-hover:text-indigo-700'
+                           ? 'text-indigo-700'
+                           : 'text-indigo-600 group-hover:text-indigo-700'
                            }`}>
                            {item.icon}
                         </div>
@@ -272,20 +295,20 @@ const Sidebar = ({ children }) => {
                               <Link
                                  href={child.link}
                                  className={`flex items-center p-2.5 text-gray-600 rounded-md transition-all duration-200 group ${isChildActive
-                                       ? 'bg-indigo-50 text-indigo-700 border-l-2 border-indigo-500'
-                                       : 'hover:bg-indigo-50 hover:text-indigo-700'
+                                    ? 'bg-indigo-50 text-indigo-700 border-l-2 border-indigo-500'
+                                    : 'hover:bg-indigo-50 hover:text-indigo-700'
                                     }`}
                               >
                                  <div className={`${isChildActive
-                                       ? 'text-indigo-600'
-                                       : 'text-indigo-500 group-hover:text-indigo-600'
+                                    ? 'text-indigo-600'
+                                    : 'text-indigo-500 group-hover:text-indigo-600'
                                     }`}>
                                     {child.icon}
                                  </div>
                                  <span className="ms-3 font-medium text-sm">{child.name}</span>
                                  <div className={`absolute left-0 top-1/2 transform -translate-y-1/2 w-1 h-1 rounded-full transition-opacity duration-200 ${isChildActive
-                                       ? 'bg-indigo-500 opacity-100'
-                                       : 'bg-indigo-300 opacity-0 group-hover:opacity-100'
+                                    ? 'bg-indigo-500 opacity-100'
+                                    : 'bg-indigo-300 opacity-0 group-hover:opacity-100'
                                     }`}></div>
                               </Link>
                            </li>

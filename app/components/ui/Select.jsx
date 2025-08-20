@@ -1,10 +1,10 @@
 import React from 'react'
 import { ChevronDown } from 'lucide-react'
 
-const Select = ({ 
-  options = [], 
-  value = '', 
-  onChange, 
+const Select = ({
+  options = [],
+  value = '',
+  onChange,
   placeholder = 'Select an option',
   disabled = false,
   className = '',
@@ -26,42 +26,44 @@ const Select = ({
   const disabledClasses = disabled ? 'bg-gray-50 cursor-not-allowed opacity-50' : 'cursor-pointer'
 
   return (
-    <div className="relative w-full">
-         {label && (
-                <label 
-                    htmlFor={id} 
-                    className="block mb-2 text-sm font-medium text-gray-900"
-                >
-                    {label}
-                    {required && <span className="text-red-500 ml-1">*</span>}
-                </label>
-            )}
-      <select
-        value={value}
-        onChange={onChange}
-        disabled={disabled}
-        className={`${baseClasses} ${sizeClasses[size]} ${errorClasses} ${disabledClasses} ${className}`}
-        name={name}
-        id={id}
-        required={required}
-      >
-        {placeholder && (
-          <option value="" disabled>
-            {placeholder}
-          </option>
-        )}
-        {options.map((option) => (
-          <option 
-            key={option.value} 
-            value={option.value}
-            disabled={option.disabled}
-          >
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-        <ChevronDown className="w-4 h-4 text-gray-400" />
+    <div className="w-full">
+      {label && (
+        <label
+          htmlFor={id}
+          className="block mb-2 text-sm font-medium text-gray-900"
+        >
+          {label}
+          {required && <span className="text-red-500 ml-1">*</span>}
+        </label>
+      )}
+      <div className='relative'>
+        <select
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          className={`${baseClasses} ${sizeClasses[size]} ${errorClasses} ${disabledClasses} ${className}`}
+          name={name}
+          id={id}
+          required={required}
+        >
+          {placeholder && (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          )}
+          {options.map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
+              disabled={option.disabled}
+            >
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+          <ChevronDown className="w-4 h-4 text-gray-400" />
+        </div>
       </div>
       {error && (
         <p className="mt-1 text-xs text-red-600">
