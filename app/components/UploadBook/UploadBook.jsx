@@ -187,7 +187,7 @@ const UploadBook = () => {
                     {step === 1 && <Step1 form={form} optionsData={optionsData} isLoading={isLoadingOptions} />}
                     {step === 2 && <Step2 form={form} />}
 
-                    <div className="mt-8 flex justify-between items-center pt-6">
+                    <div className="mt-8 flex justify-between items-center pt-2">
                         {step === 2 && (
                             <button type="button" onClick={() => setStep(1)} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
                                 Back

@@ -102,7 +102,7 @@ const Step2 = ({ form }) => {
                                 onClick={() => remove(index)}
                                 className="mt-2"
                             >
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="mt-[2px] h-4 w-4 text-red-600" />
                             </Button>
                         )}
                     </div>
@@ -112,9 +112,9 @@ const Step2 = ({ form }) => {
                     type="button"
                     variant="outline"
                     onClick={() => append({ title: '', content: '' })}
-                    className="mt-2"
+                    className="mt-2 flex items-center ml-auto"
                 >
-                    <Plus className="mr-2 h-4 w-4" /> Add Chapter
+                    <Plus className="mr-1 h-4 w-4" />Add
                 </Button>
             </div>
         </div>
