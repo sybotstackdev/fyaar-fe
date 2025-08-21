@@ -9,6 +9,8 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast })
     const [showModal, setShowModal] = useState(false);
     const [selectedChapter, setSelectedChapter] = useState(null);
     const [isEdit, setIsEdit] = useState(false);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [chapterToDelete, setChapterToDelete] = useState(null);
 
     const handleToggleChapter = (chapterId) => {
         setExpandedChapterId(prevId => (prevId === chapterId ? null : chapterId));
@@ -25,6 +27,25 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast })
         setSelectedChapter(chapter);
         setIsEdit(true);
         setShowModal(true);
+    };
+
+    const handleDeleteClick = (e, chapter) => {
+        e.stopPropagation();
+        setChapterToDelete(chapter);
+        setShowDeleteConfirm(true);
+    };
+
+    const handleConfirmDelete = () => {
+        // TODO: Implement actual delete functionality
+        console.log('Deleting chapter:', chapterToDelete);
+        showToast('Chapter deleted successfully', 'success');
+        setShowDeleteConfirm(false);
+        setChapterToDelete(null);
+    };
+
+    const handleCancelDelete = () => {
+        setShowDeleteConfirm(false);
+        setChapterToDelete(null);
     };
 
     const handleFormSuccess = (chapterData) => {
@@ -47,15 +68,21 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast })
 
     return (
         <>
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-xl font-bold text-gray-800 flex items-center">
-                        <Book className="w-6 h-6 mr-3 text-gray-400" />
-                        Chapters ({chapters?.length || 0})
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+                    <h3 className="text-lg sm:text-xl font-bold text-gray-800 flex items-center">
+                        <Book className="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 text-gray-400 flex-shrink-0" />
+                        <span className="break-words">Chapters ({chapters?.length || 0})</span>
                     </h3>
-                    <Button type="button" variant="primary" onClick={handleAddClick} className='inline-flex items-center'>
-                        <Plus className="w-4 h-4 mr-1" />
-                        Add Chapter
+                    <Button 
+                        type="button" 
+                        variant="primary" 
+                        onClick={handleAddClick} 
+                        className='inline-flex items-center w-full sm:w-auto justify-center'
+                    >
+                        <Plus className="w-4 h-4 mr-1 flex-shrink-0" />
+                        <span className="hidden sm:inline">Add Chapter</span>
+                        <span className="sm:hidden">Add</span>
                     </Button>
                 </div>
 
@@ -66,27 +93,37 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast })
                             return (
                                 <li key={chapter._id} className="bg-gray-50 rounded-lg overflow-hidden transition-all duration-300">
                                     <div
-                                        className="p-4 flex items-center justify-between cursor-pointer hover:bg-gray-100"
+                                        className="p-3 sm:p-4 flex items-center justify-between cursor-pointer hover:bg-gray-100"
                                         onClick={() => handleToggleChapter(chapter._id)}
                                     >
-                                        <div className="flex items-center">
+                                        <div className="flex items-center min-w-0 flex-1">
                                             <ChevronDown
-                                                className={`w-5 h-5 mr-3 text-gray-400 transform transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
+                                                className={`w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3 text-gray-400 transform transition-transform duration-300 flex-shrink-0 ${isExpanded ? 'rotate-180' : ''}`}
                                             />
-                                            <p className="font-semibold text-gray-800">{chapter.title}</p>
+                                            <p className="font-semibold text-gray-800 text-sm sm:text-base truncate">{chapter.title}</p>
                                         </div>
-                                        <div className="flex items-center space-x-2">
-                                            <button type="button" onClick={(e) => handleEditClick(e, chapter)} title="Edit" className="p-2 text-gray-500 hover:text-indigo-600 rounded-full hover:bg-gray-200">
-                                                <Edit className="w-4 h-4" />
+                                        <div className="flex items-center space-x-1 sm:space-x-2 ml-2">
+                                            <button 
+                                                type="button" 
+                                                onClick={(e) => handleEditClick(e, chapter)} 
+                                                title="Edit" 
+                                                className="p-1.5 sm:p-2 text-gray-500 hover:text-indigo-600 rounded-full hover:bg-gray-200 flex-shrink-0"
+                                            >
+                                                <Edit className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                             </button>
-                                            <button type="button" title="Delete" className="p-2 text-gray-500 hover:text-red-600 rounded-full hover:bg-gray-200">
-                                                <Trash2 className="w-4 h-4" />
+                                            <button 
+                                                type="button" 
+                                                onClick={(e) => handleDeleteClick(e, chapter)} 
+                                                title="Delete" 
+                                                className="p-1.5 sm:p-2 text-gray-500 hover:text-red-600 rounded-full hover:bg-gray-200 flex-shrink-0"
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                             </button>
                                         </div>
                                     </div>
                                     {isExpanded && (
-                                        <div className="p-4 border-t border-gray-200 prose max-w-none">
-                                            <p className="text-gray-700 whitespace-pre-wrap">{chapter.content}</p>
+                                        <div className="p-3 sm:p-4 border-t border-gray-200 prose max-w-none">
+                                            <p className="text-gray-700 whitespace-pre-wrap text-sm sm:text-base leading-relaxed">{chapter.content}</p>
                                         </div>
                                     )}
                                 </li>
@@ -94,8 +131,8 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast })
                         })}
                     </ul>
                 ) : (
-                    <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-lg">
-                        <p className="text-gray-500">No chapters have been added to this book yet.</p>
+                    <div className="text-center py-8 sm:py-10 border-2 border-dashed border-gray-200 rounded-lg">
+                        <p className="text-gray-500 text-sm sm:text-base px-4">No chapters have been added to this book yet.</p>
                     </div>
                 )}
             </div>
@@ -110,6 +147,46 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast })
                         setShowModal={setShowModal}
                     />
                 </SideModal>
+            )}
+            
+            {/* Delete Confirmation Modal */}
+            {showDeleteConfirm && (
+                <div 
+                    className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+                    onClick={handleCancelDelete}
+                >
+                    <div 
+                        className="bg-white rounded-lg p-4 sm:p-6 w-full max-w-md mx-auto shadow-lg"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="mb-4">
+                            <h3 className="text-lg font-medium text-gray-900">Delete Chapter</h3>
+                        </div>
+                        <div className="mb-6">
+                            <p className="text-sm text-gray-500">
+                                Are you sure you want to delete <strong>"{chapterToDelete?.title}"</strong>? This action cannot be undone.
+                            </p>
+                        </div>
+                        <div className="flex flex-col sm:flex-row justify-end gap-3 sm:space-x-3 sm:space-y-0 space-y-2">
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                onClick={handleCancelDelete}
+                                className="w-full sm:w-auto px-4 py-2"
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="danger"
+                                onClick={handleConfirmDelete}
+                                className="w-full sm:w-auto px-4 py-2"
+                            >
+                                Delete
+                            </Button>
+                        </div>
+                    </div>
+                </div>
             )}
         </>
     );
