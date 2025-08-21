@@ -87,6 +87,7 @@ const Step2 = ({ form }) => {
                                 render={({ field }) => (
                                     <TextArea
                                         placeholder="Chapter content..."
+                                        rows={12}
                                         required
                                         error={errors.chapters?.[index]?.content?.message}
                                         {...field}

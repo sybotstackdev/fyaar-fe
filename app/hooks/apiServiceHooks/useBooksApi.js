@@ -29,6 +29,10 @@ export const useBooksApi = () => {
         return await apiCall(() => bookService.getAllBooks(params));
     }, [apiCall]);
 
+    const getChaptersByBook = useCallback(async (bookId, params) => {
+        return await apiCall(() => bookService.getChaptersByBook(bookId, params));
+    }, [apiCall]);
+
     const deleteBook = useCallback(async (id) => {
         setButtonLoading(true);
         try {
@@ -58,6 +62,7 @@ export const useBooksApi = () => {
         createBook,
         uploadCover,
         getAllBooks,
+        getChaptersByBook,
         deleteBook,
         getSingleBook,
         updateBook,

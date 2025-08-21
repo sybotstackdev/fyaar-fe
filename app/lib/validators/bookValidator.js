@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+const wordCount = (str) => {
+    return str ? str.trim().split(/\s+/).length : 0;
+};
+
+
 export const bookSchema = z.object({
     genre: z.string().nonempty({ message: "Genre is required." }),
     plot: z.string().nonempty({ message: "Plot is required." }),
@@ -12,15 +17,21 @@ export const bookSchema = z.object({
     title: z.string().min(3, { message: "Book title must be at least 3 characters." }),
     description: z.string()
         .nonempty({ message: "Book description is required." })
-        .min(10, { message: "Description must be at least 10 characters long." })
-        .max(1000, { message: "Description cannot be more than 1000 characters." }),
-    bookCover: z.any().refine(files => files?.length === 1, { message: 'Book cover is required.' }),
+        .refine(value => wordCount(value) >= 5, { message: "Description must be at least 5 words." })
+        .refine(value => wordCount(value) <= 1000, { message: "Description cannot exceed 1000 words." }),
+    bookCover: z.any()
+        .refine(files => files?.length === 1, { message: 'Book cover is required.' })
+        .refine(files => files?.[0]?.size <= 10 * 1024 * 1024, { message: 'Max file size is 10MB.' })
+        .refine(
+            files => ['image/jpeg', 'image/png', 'image/webp'].includes(files?.[0]?.type),
+            { message: '.jpg, .jpeg, .png, .webp files are accepted.' }
+        ),
     chapters: z.array(z.object({
         title: z.string().min(3, { message: "Chapter title must be at least 3 characters." }),
         content: z.string()
             .nonempty({ message: "Chapter content is required." })
-            .min(10, { message: "Chapter content must be at least 10 characters long." })
-            .max(3000, { message: "Chapter content cannot be more than 3000 characters." })
+            .refine(value => wordCount(value) >= 5, { message: "Chapter content must be at least 5 words." })
+            .refine(value => wordCount(value) <= 5000, { message: "Chapter content cannot exceed 5000 words." })
     })).min(1, { message: "At least one chapter is required." })
 });
 

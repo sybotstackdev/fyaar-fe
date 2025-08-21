@@ -22,6 +22,11 @@ export const bookService = {
         return response.data
     },
 
+    getChaptersByBook: async (bookId, params) => {
+        const response = await api.get(`${API_URL}/${bookId}/chapters`, { params })
+        return response.data
+    },
+
     getSingleBook: async (id) => {
         const response = await api.get(`${API_URL}/${id}`)
         return response.data

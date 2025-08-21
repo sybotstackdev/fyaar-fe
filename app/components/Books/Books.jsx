@@ -239,7 +239,7 @@ const Books = () => {
                                     onClick={() => handleRowClick(book)}
                                 >
                                     <TableCell>
-                                        <span className="font-medium text-gray-900 truncate">{book.title}</span>
+                                        <span className="font-medium text-gray-900 truncate block">{book.title}</span>
                                     </TableCell>
                                     <TableCell>
                                         <span className="text-gray-600 truncate block" title={renderArrayField(book.authors, 'authorName')}>
