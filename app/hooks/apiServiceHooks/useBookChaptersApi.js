@@ -26,11 +26,21 @@ export const useBookChaptersApi = () => {
         }
     }, [apiCall]);
 
+    const deleteChapter = useCallback(async (id) => {
+        setButtonLoading(true);
+        try {
+            return await apiCall(() => bookChapterService.deleteChapter(id));
+        } finally {
+            setButtonLoading(false);
+        }
+    }, [apiCall]);
+
     return {
         loading,
         buttonLoading,
         error,
         createChapter,
         updateChapter,
+        deleteChapter
     };
 };

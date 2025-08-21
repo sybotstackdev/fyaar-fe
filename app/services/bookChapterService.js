@@ -7,7 +7,11 @@ export const bookChapterService = {
         return response.data;
     },
     updateChapter: async (id, data) => {
-        const response = await api.patch(`${API_URL}/${id}`, data);
+        const response = await api.put(`${API_URL}/${id}`, data);
+        return response.data;
+    },
+    deleteChapter: async (id) => {
+        const response = await api.delete(`${API_URL}/${id}`);
         return response.data;
     }
 };
