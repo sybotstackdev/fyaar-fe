@@ -132,17 +132,32 @@ const UploadBook = () => {
 
         try {
             const coverUploadResponse = await uploadCover(data.bookCover[0]);
-            if (!coverUploadResponse || !coverUploadResponse.url) {
+            if (!coverUploadResponse?.data?.url) {
                 setToast({ message: 'Failed to upload book cover.', type: 'error' });
                 return;
             }
-
             const finalPayload = {
-                ...data,
-                bookCover: coverUploadResponse.url,
+                title: data.title,
+                description: data.description,
+                authors: [data.author],
+                tags: data.tags,
+                bookCover: coverUploadResponse.data.url,
+                genres: data.genre ? [data.genre] : [],
+                plots: data.plot ? [data.plot] : [],
+                narrative: data.narrative ? [data.narrative] : [],
+                endings: data.ending ? [data.ending] : [],
+                spiceMoods: data.spiceMood ? [data.spiceMood] : [],
+                locations: data.location ? [data.location] : [],
+                status: 'published',
+                chapters: data.chapters.map(ch => ({
+                    title: ch.title,
+                    content: ch.content,
+                    status: 'published'
+                }))
             };
 
             const bookResponse = await createBook(finalPayload);
+            console.log("bookResponse", bookResponse);
             if (bookResponse.success) {
                 setToast({ message: 'Book uploaded successfully!', type: 'success' });
                 form.reset();

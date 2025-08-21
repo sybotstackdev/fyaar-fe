@@ -8,12 +8,13 @@ export const bookService = {
         return response.data
     },
 
-    uploadCover: (file) => {
+    uploadCover: async (file) => {
         const formData = new FormData();
         formData.append('file', file);
-        return api.post(`${API_URL}/upload-cover`, formData, {
+        const response = await api.post(`${API_URL}/upload-cover`, formData, {
             headers: { 'Content-Type': 'multipart/form-data' },
         });
+        return response.data
     },
 
     getAllBooks: async (params) => {
