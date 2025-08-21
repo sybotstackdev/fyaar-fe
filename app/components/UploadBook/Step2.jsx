@@ -63,7 +63,7 @@ const Step2 = ({ form }) => {
             />
 
             <div>
-                <h3 className="text-lg font-medium mb-2">Chapters</h3>
+                <h3 className="text-lg text-gray-700 font-medium mb-2">Chapters</h3>
                 {fields.map((item, index) => (
                     <div key={item.id} className="flex items-start gap-4 p-4 mb-4 border rounded-lg">
                         <div className="flex-grow space-y-4">

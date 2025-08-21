@@ -8,7 +8,7 @@ import {
     TableBody,
     TableRow,
     TableCell,
-    StatusBadge,
+    BookStatusBadge,
     ActionButton
 } from '@/app/components/Layout/Table'
 import { Edit, Trash2, Plus, Search } from 'lucide-react'
@@ -30,7 +30,7 @@ const Books = () => {
     const [toast, setToast] = useState(null)
     const { loading, buttonLoading, error, getAllBooks, deleteBook } = useBooksApi()
 
-    const debouncedSearchTerm = useDebounce(searchTerm, 500)
+    const debouncedSearchTerm = useDebounce(searchTerm, 1000)
     const [isSearching, setIsSearching] = useState(false)
     const [books, setBooks] = useState([])
     const [pagination, setPagination] = useState({
@@ -41,9 +41,9 @@ const Books = () => {
         hasNext: false,
         hasPrev: false
     })
-
-    const getBooksData = async (page = 1, search = debouncedSearchTerm, sort = sortField, direction = sortDirection) => {
-        const response = await getAllBooks({ page, limit: 10, search, sort, direction })
+    
+    const getBooksData = async (page = 1, search = debouncedSearchTerm) => {
+        const response = await getAllBooks({ page, limit: 10, search })
         setBooks(response?.data?.results || [])
         setPagination(response?.data?.pagination || {
             page: 1,
@@ -66,26 +66,19 @@ const Books = () => {
                 setIsSearching(false)
             })
         }
-    }, [debouncedSearchTerm, sortField, sortDirection])
+    }, [debouncedSearchTerm])
 
     const handleSort = (field) => {
-        const newDirection = sortField === field && sortDirection === 'asc' ? 'desc' : 'asc';
-        setSortField(field);
-        setSortDirection(newDirection);
-        getBooksData(1, debouncedSearchTerm, field, newDirection);
+        if (sortField === field) {
+            setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')
+        } else {
+            setSortField(field)
+            setSortDirection('asc')
+        }
     }
 
     const getSortDirection = (field) => {
         return sortField === field ? sortDirection : null
-    }
-
-    const getStatusVariant = (status) => {
-        switch (status) {
-            case 'published': return 'success'
-            case 'draft': return 'warning'
-            case 'archived': return 'default'
-            default: return 'default'
-        }
     }
 
     const showToast = (message, type = 'success') => {
@@ -134,6 +127,13 @@ const Books = () => {
         action()
     }
 
+    // Helper to render array data safely
+    const renderArrayField = (arr, fieldName) => {
+        if (!Array.isArray(arr) || arr.length === 0) return 'N/A';
+        return arr.map(item => item[fieldName]).join(', ');
+    };
+
+
     return (
         <div className="space-y-6 ">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -178,11 +178,25 @@ const Books = () => {
 
             {error && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-                    <h3 className="text-sm font-medium text-red-800">Error loading books</h3>
-                    <p className="text-sm text-red-700 mt-1">{error}</p>
-                    <button onClick={() => getBooksData(1, debouncedSearchTerm)} className="text-sm text-red-800 hover:text-red-900 font-medium mt-2">
-                        Retry
-                    </button>
+                    <div className="flex items-center">
+                        <div className="flex-shrink-0">
+                            <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                            </svg>
+                        </div>
+                        <div className="ml-3">
+                            <h3 className="text-sm font-medium text-red-800">Error loading books</h3>
+                            <p className="text-sm text-red-700 mt-1">{error}</p>
+                        </div>
+                        <div className="ml-auto pl-3">
+                            <button
+                                onClick={() => getBooksData(1, debouncedSearchTerm)}
+                                className="text-sm text-red-800 hover:text-red-900 font-medium"
+                            >
+                                Retry
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
 
@@ -194,127 +208,92 @@ const Books = () => {
             )}
 
             {!loading && (
-                <div className="w-full max-w-full">
-                    <div className="relative shadow-lg rounded-lg border border-gray-200 overflow-hidden">
-                        <table className="w-full text-sm text-left bg-white">
-                            <thead className="bg-gray-50 border-b border-gray-200">
-                                <tr>
-                                    <th className="px-6 py-4 text-xs font-medium text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors duration-200 w-2/5 min-w-[200px]">
-                                        <div className="flex items-center justify-between">
-                                            <span onClick={() => handleSort('title')}>Title</span>
-                                            <div className="flex flex-col ml-2">
-                                                <svg 
-                                                    className={`w-3 h-3 ${getSortDirection('title') === 'asc' ? 'text-indigo-600' : 'text-gray-400'}`}
-                                                    fill="currentColor" 
-                                                    viewBox="0 0 20 20"
-                                                >
-                                                    <path fillRule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clipRule="evenodd" />
-                                                </svg>
-                                                <svg 
-                                                    className={`w-3 h-3 ${getSortDirection('title') === 'desc' ? 'text-indigo-600' : 'text-gray-400'}`}
-                                                    fill="currentColor" 
-                                                    viewBox="0 0 20 20"
-                                                >
-                                                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                                                </svg>
-                                            </div>
-                                        </div>
-                                    </th>
-                                    <th className="px-6 py-4 text-xs font-medium text-gray-700 uppercase tracking-wider w-1/4 min-w-[150px]">
-                                        Author(s)
-                                    </th>
-                                    <th className="px-6 py-4 text-xs font-medium text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors duration-200 w-1/6 min-w-[80px]">
-                                        <div className="flex items-center justify-between">
-                                            <span onClick={() => handleSort('status')}>Status</span>
-                                            <div className="flex flex-col ml-2">
-                                                <svg 
-                                                    className={`w-3 h-3 ${getSortDirection('status') === 'asc' ? 'text-indigo-600' : 'text-gray-400'}`}
-                                                    fill="currentColor" 
-                                                    viewBox="0 0 20 20"
-                                                >
-                                                    <path fillRule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clipRule="evenodd" />
-                                                </svg>
-                                                <svg 
-                                                    className={`w-3 h-3 ${getSortDirection('status') === 'desc' ? 'text-indigo-600' : 'text-gray-400'}`}
-                                                    fill="currentColor" 
-                                                    viewBox="0 0 20 20"
-                                                >
-                                                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                                                </svg>
-                                            </div>
-                                        </div>
-                                    </th>
-                                    <th className="px-6 py-4 text-xs font-medium text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors duration-200 w-1/6 min-w-[100px]">
-                                        <div className="flex items-center justify-between">
-                                            <span onClick={() => handleSort('createdAt')}>Created</span>
-                                            <div className="flex flex-col ml-2">
-                                                <svg 
-                                                    className={`w-3 h-3 ${getSortDirection('createdAt') === 'asc' ? 'text-indigo-600' : 'text-gray-400'}`}
-                                                    fill="currentColor" 
-                                                    viewBox="0 0 20 20"
-                                                >
-                                                    <path fillRule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clipRule="evenodd" />
-                                                </svg>
-                                                <svg 
-                                                    className={`w-3 h-3 ${getSortDirection('createdAt') === 'desc' ? 'text-indigo-600' : 'text-gray-400'}`}
-                                                    fill="currentColor" 
-                                                    viewBox="0 0 20 20"
-                                                >
-                                                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                                                </svg>
-                                            </div>
-                                        </div>
-                                    </th>
-                                    <th className="px-6 py-4 text-xs font-medium text-gray-700 uppercase tracking-wider text-center w-auto min-w-[100px]">
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                                {books.map((book) => (
-                                    <tr key={book._id} className="hover:bg-gray-50 transition-colors duration-200 cursor-pointer" onClick={() => handleRowClick(book)}>
-                                        <td className="px-6 py-4 font-medium text-gray-900 truncate">
-                                            {book.title}
-                                        </td>
-                                        <td className="px-6 py-4 text-gray-600 truncate">
-                                            {book.authors?.map(author => author.authorName).join(', ') || 'N/A'}
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <StatusBadge
-                                                status={book.status}
-                                                variant={getStatusVariant(book.status)}
-                                            />
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-gray-600">
+                <div className="overflow-x-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableHeaderRow >
+                                <TableHeaderCell className="min-w-[200px]">
+                                    Book Name
+                                </TableHeaderCell>
+                                <TableHeaderCell className="min-w-[150px]">
+                                    Author(s)
+                                </TableHeaderCell>
+                                <TableHeaderCell className="min-w-[150px]">
+                                    Genre(s)
+                                </TableHeaderCell>
+                                <TableHeaderCell className="min-w-[100px]">
+                                    Status
+                                </TableHeaderCell>
+                                <TableHeaderCell sortable onSort={() => handleSort('createdAt')} sortDirection={getSortDirection('createdAt')} className="min-w-[120px]">
+                                    Created
+                                </TableHeaderCell>
+                                <TableHeaderCell align="center" className="min-w-[120px]">Actions</TableHeaderCell>
+                            </TableHeaderRow>
+                        </TableHeader>
+                        <TableBody>
+                            {books.map((book) => (
+                                <TableRow
+                                    key={book._id}
+                                    hover
+                                    className='cursor-pointer'
+                                    onClick={() => handleRowClick(book)}
+                                >
+                                    <TableCell>
+                                        <span className="font-medium text-gray-900 truncate">{book.title}</span>
+                                    </TableCell>
+                                    <TableCell>
+                                        <span className="text-gray-600 truncate block" title={renderArrayField(book.authors, 'authorName')}>
+                                            {renderArrayField(book.authors, 'authorName')}
+                                        </span>
+                                    </TableCell>
+                                    <TableCell>
+                                        <span className="text-gray-600 truncate block" title={renderArrayField(book.genres, 'title')}>
+                                            {renderArrayField(book.genres, 'title')}
+                                        </span>
+                                    </TableCell>
+                                    <TableCell>
+                                        <BookStatusBadge
+                                            status={book.status}
+                                        />
+                                    </TableCell>
+                                    <TableCell>
+                                        <span className="text-sm text-gray-600">
                                             {new Date(book.createdAt).toLocaleDateString()}
-                                        </td>
-                                        <td className="px-6 py-4 text-center">
-                                            <div className="flex items-center justify-center space-x-2" onClick={(e) => e.stopPropagation()}>
-                                                <ActionButton
-                                                    icon={<Edit className="w-4 h-4" />}
-                                                    onClick={() => handleEdit(book)}
-                                                    variant="primary"
-                                                    title="Edit book"
-                                                />
-                                                <ActionButton
-                                                    icon={<Trash2 className="w-4 h-4" />}
-                                                    onClick={() => handleDeleteClick(book)}
-                                                    variant="danger"
-                                                    title="Delete book"
-                                                />
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                        </span>
+                                    </TableCell>
+                                    <TableCell align="center">
+                                        <div
+                                            className="flex items-center justify-center space-x-2"
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
+                                            <ActionButton
+                                                icon={<Edit className="w-4 h-4" />}
+                                                onClick={() => handleEdit(book)}
+                                                variant="primary"
+                                                title="Edit book"
+                                                disabled={buttonLoading}
+                                            />
+                                            <ActionButton
+                                                icon={<Trash2 className="w-4 h-4" />}
+                                                onClick={() => handleDeleteClick(book)}
+                                                variant="danger"
+                                                title="Delete book"
+                                                disabled={buttonLoading}
+                                            />
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
                 </div>
             )}
 
             {!loading && books.length === 0 && (
                 <div className="text-center py-12">
-                    <Search className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                    <div className="text-gray-400 mb-4">
+                        <Search className="w-12 h-12 mx-auto" />
+                    </div>
                     <h3 className="text-lg font-medium text-gray-900 mb-2">No books found</h3>
                     <p className="text-gray-600">
                         {searchTerm ? 'Try adjusting your search terms.' : 'Get started by adding your first book.'}
