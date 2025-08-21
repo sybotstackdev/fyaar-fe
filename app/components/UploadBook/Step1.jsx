@@ -20,7 +20,6 @@ const Step1 = ({ form, optionsData, isLoading }) => {
                     label="Genre"
                     options={optionsData.genres}
                     error={errors.genre?.message}
-                    required
                     {...field}
                 />
             )}
@@ -31,7 +30,6 @@ const Step1 = ({ form, optionsData, isLoading }) => {
                     options={optionsData.plots}
                     error={errors.plot?.message}
                     disabled={!selectedGenre}
-                    required
                     {...field}
                 />
             )}
@@ -41,7 +39,6 @@ const Step1 = ({ form, optionsData, isLoading }) => {
                     label="Narrative"
                     options={optionsData.narratives}
                     error={errors.narrative?.message}
-                    required
                     {...field}
                 />
             )}
@@ -61,7 +58,6 @@ const Step1 = ({ form, optionsData, isLoading }) => {
                     label="Location"
                     options={optionsData.locations}
                     error={errors.location?.message}
-                    required
                     {...field}
                 />
             )}
@@ -71,7 +67,6 @@ const Step1 = ({ form, optionsData, isLoading }) => {
                     label="Spice & Mood"
                     options={optionsData.spiceMoods}
                     error={errors.spiceMood?.message}
-                    required
                     {...field}
                 />
             )}
@@ -81,7 +76,6 @@ const Step1 = ({ form, optionsData, isLoading }) => {
                     label="Ending"
                     options={optionsData.endings}
                     error={errors.ending?.message}
-                    required
                     {...field}
                 />
             )}

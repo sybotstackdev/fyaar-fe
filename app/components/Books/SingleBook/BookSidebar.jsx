@@ -26,6 +26,7 @@ const BookSidebar = ({ book }) => {
         switch (status) {
             case 'published': return 'bg-green-100 text-green-800';
             case 'draft': return 'bg-yellow-100 text-yellow-800';
+            case 'unpublished': return 'bg-red-100 text-red-800';
             case 'archived': return 'bg-gray-100 text-gray-800';
             default: return 'bg-gray-100 text-gray-800';
         }
@@ -34,6 +35,7 @@ const BookSidebar = ({ book }) => {
     const getStatusIcon = (status) => {
         switch (status) {
             case 'published': return CheckCircle;
+            case 'unpublished': return XCircle;
             case 'draft': return PenTool;
             case 'archived': return XCircle;
             default: return CheckCircle;

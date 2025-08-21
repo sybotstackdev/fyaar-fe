@@ -6,13 +6,13 @@ const wordCount = (str) => {
 
 
 export const bookSchema = z.object({
-    genre: z.string().nonempty({ message: "Genre is required." }),
-    plot: z.string().nonempty({ message: "Plot is required." }),
-    narrative: z.string().nonempty({ message: "Narrative is required." }),
+    genre: z.string().optional(),
+    plot: z.string().optional(),
+    narrative: z.string().optional(),
     author: z.string().nonempty({ message: "Author is required." }),
-    location: z.string().nonempty({ message: "Location is required." }),
-    spiceMood: z.string().nonempty({ message: "Spice & Mood is required." }),
-    ending: z.string().nonempty({ message: "Ending is required." }),
+    location: z.string().optional(),
+    spiceMood: z.string().optional(),
+    ending: z.string().optional(),
     tags: z.array(z.string()).min(1, { message: "At least one tag is required." }),
     title: z.string().min(3, { message: "Book title must be at least 3 characters." }),
     description: z.string()

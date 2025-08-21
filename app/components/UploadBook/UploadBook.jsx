@@ -148,7 +148,7 @@ const UploadBook = () => {
                 endings: data.ending ? [data.ending] : [],
                 spiceMoods: data.spiceMood ? [data.spiceMood] : [],
                 locations: data.location ? [data.location] : [],
-                status: 'published',
+                // status: 'published',
                 chapters: data.chapters.map(ch => ({
                     title: ch.title,
                     content: ch.content,
