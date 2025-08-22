@@ -6,12 +6,13 @@ import { useBookChaptersApi } from '@/app/hooks/apiServiceHooks/useBookChaptersA
 import { Edit, ArrowLeft, XCircle, BookOpen as BookIcon } from 'lucide-react'
 import Button from '@/app/components/ui/Button'
 import Toast from '@/app/components/ui/Toast'
-import BookForm from '@/app/components/Books/BookForm'
 import SideModal from '@/app/components/ui/SideModal'
 import BookSidebar from '@/app/components/Books/SingleBook/BookSidebar'
 import BookDetails from '@/app/components/Books/SingleBook/BookDetails'
 import ChapterList from '@/app/components/Books/SingleBook/ChapterList'
-import { z } from 'zod';
+import { useBookOptions } from '@/app/hooks/useBookOptions'
+import EditBook from '@/app/components/Books/EditBook'
+import { useCallback } from 'react'
 
 const Page = () => {
   const params = useParams()
@@ -21,9 +22,12 @@ const Page = () => {
   const [showEditModal, setShowEditModal] = useState(false)
   const [toast, setToast] = useState(null)
   const [hasAttemptedFetch, setHasAttemptedFetch] = useState(false)
+  const [hasFetchedOptions, setHasFetchedOptions] = useState(false)
 
   const { loading: bookLoading, error: bookError, getSingleBook, getChaptersByBook } = useBooksApi()
   const { loading: chaptersLoading, error: chaptersError } = useBookChaptersApi()
+  const { optionsData, isLoading: isLoadingOptions, error: optionsError, fetchOptions } = useBookOptions()
+
 
   const fetchBookAndChapters = async (slug) => {
     try {
@@ -58,12 +62,13 @@ const Page = () => {
     }
   }, [params.slug])
 
-  const showToast = (message, type = 'success') => {
+  const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type })
-  }
+  }, [])
 
-  const handleUpdateSuccess = () => {
-    showToast('Book updated successfully!', 'success')
+  const handleUpdateSuccess = (updatedBook) => {
+    setShowEditModal(false)
+    setBook(updatedBook)
   }
 
   const handleUpdateCoverSuccess = (response) => {
@@ -87,8 +92,16 @@ const Page = () => {
     });
   };
 
-  const handleEdit = () => {
+  const handleChapterDeleteSuccess = (chapterId) => {
+    setChapters(prevChapters => prevChapters.filter(c => c._id !== chapterId));
+  };
+
+  const handleEdit = async () => {
     if (book) {
+      if (!hasFetchedOptions) {
+        await fetchOptions()
+        setHasFetchedOptions(true)
+      }
       setShowEditModal(true)
     }
   }
@@ -119,13 +132,6 @@ const Page = () => {
       </div>
     )
   }
-
-  const formDataForEdit = {
-    title: book.title || '',
-    description: book.description || '',
-    status: book.status || ''
-  };
-
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
@@ -158,6 +164,7 @@ const Page = () => {
               loading={chaptersLoading}
               error={chaptersError}
               onSuccess={handleChapterSuccess}
+              onDeleteSuccess={handleChapterDeleteSuccess}
               showToast={showToast}
             />
           </div>
@@ -191,14 +198,15 @@ const Page = () => {
       </div>
 
       {showEditModal && (
-        <SideModal setShow={() => setShowEditModal(false)} title="Edit Book">
-          <BookForm
+        <SideModal setShow={() => setShowEditModal(false)} title="Edit Book" marginClass="mb-[80px]">
+          <EditBook
+            book={book}
+            optionsData={optionsData}
+            isLoadingOptions={isLoadingOptions}
+            optionsError={optionsError}
             setShowModal={setShowEditModal}
-            formData={formDataForEdit}
-            isEdit={true}
+            onSuccess={handleUpdateSuccess}
             showToast={showToast}
-            bookId={book._id}
-            getBookData={handleUpdateSuccess}
           />
         </SideModal>
       )}

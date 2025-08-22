@@ -3,14 +3,17 @@ import { Book, Plus, Edit, Trash2, ChevronDown } from 'lucide-react';
 import Button from '../../ui/Button';
 import SideModal from '../../ui/SideModal';
 import ChapterForm from './ChapterForm';
+import { useBookChaptersApi } from '@/app/hooks/apiServiceHooks/useBookChaptersApi';
 
-const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast }) => {
+const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast, onDeleteSuccess }) => {
     const [expandedChapterId, setExpandedChapterId] = useState(null);
     const [showModal, setShowModal] = useState(false);
     const [selectedChapter, setSelectedChapter] = useState(null);
     const [isEdit, setIsEdit] = useState(false);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [chapterToDelete, setChapterToDelete] = useState(null);
+
+    const { deleteChapter, buttonLoading: deleteLoading } = useBookChaptersApi();
 
     const handleToggleChapter = (chapterId) => {
         setExpandedChapterId(prevId => (prevId === chapterId ? null : chapterId));
@@ -35,10 +38,18 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast })
         setShowDeleteConfirm(true);
     };
 
-    const handleConfirmDelete = () => {
-        // TODO: Implement actual delete functionality
-        console.log('Deleting chapter:', chapterToDelete);
-        showToast('Chapter deleted successfully', 'success');
+    const handleConfirmDelete = async () => {
+        if (!chapterToDelete) return;
+
+        const response = await deleteChapter(chapterToDelete._id);
+
+        if (response.success) {
+            showToast('Chapter deleted successfully', 'success');
+            onDeleteSuccess(chapterToDelete._id);
+        } else {
+            showToast(response.message || 'Failed to delete chapter.', 'error');
+        }
+
         setShowDeleteConfirm(false);
         setChapterToDelete(null);
     };
@@ -181,8 +192,9 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast })
                                 variant="danger"
                                 onClick={handleConfirmDelete}
                                 className="w-full sm:w-auto px-4 py-2"
+                                disabled={deleteLoading}
                             >
-                                Delete
+                                {deleteLoading ? 'Deleting...' : 'Delete'}
                             </Button>
                         </div>
                     </div>

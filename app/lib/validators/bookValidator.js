@@ -35,3 +35,21 @@ export const bookSchema = z.object({
     })).min(1, { message: "At least one chapter is required." })
 });
 
+export const editBookSchema = z.object({
+    title: z.string().min(3, { message: "Title must be at least 3 characters." }),
+    description: z.string()
+        .nonempty({ message: "Description is required." })
+        .refine(value => wordCount(value) >= 5, { message: "Description must be at least 5 words." })
+        .refine(value => wordCount(value) <= 1000, { message: "Description cannot exceed 1000 words." }),
+    status: z.enum(['draft', 'published', 'unpublished']),
+
+    author: z.string().nonempty({ message: "An author is required." }),
+    genre: z.string().optional().nullable(),
+    plot: z.string().optional().nullable(),
+    narrative: z.string().optional().nullable(),
+    ending: z.string().optional().nullable(),
+    spiceMood: z.string().optional().nullable(),
+    location: z.string().optional().nullable(),
+    tags: z.array(z.string()).min(1, { message: "At least one tag is required." }),
+});
+

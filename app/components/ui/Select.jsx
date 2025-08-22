@@ -1,5 +1,5 @@
 import React from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 
 const Select = ({
   options = [],
@@ -13,7 +13,8 @@ const Select = ({
   required = false,
   error = false,
   label,
-  size = 'md' // sm, md, lg
+  size = 'md', // sm, md, lg
+  isClearable = false
 }) => {
   const sizeClasses = {
     sm: 'px-3 py-1.5 text-sm',
@@ -25,11 +26,26 @@ const Select = ({
   const errorClasses = error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300'
   const disabledClasses = disabled ? 'bg-gray-50 cursor-not-allowed opacity-50' : 'cursor-pointer'
 
+  const hasValue = value !== null && value !== undefined && value !== '';
+
+  const handleClear = (e) => {
+    e.stopPropagation();
+    const event = {
+      target: {
+        name: name,
+        value: ''
+      }
+    };
+    if (onChange) {
+      onChange(event);
+    }
+  };
+
   return (
     <div className="w-full">
       {label && (
         <label
-          htmlFor={id}
+          htmlFor={id || name}
           className="block mb-2 text-sm font-medium text-gray-900"
         >
           {label}
@@ -41,9 +57,9 @@ const Select = ({
           value={value}
           onChange={onChange}
           disabled={disabled}
-          className={`${baseClasses} ${sizeClasses[size]} ${errorClasses} ${disabledClasses} ${className}`}
+          className={`${baseClasses} ${sizeClasses[size]} ${errorClasses} ${disabledClasses} ${isClearable && hasValue ? 'pr-12' : 'pr-10'} ${className}`}
           name={name}
-          id={id}
+          id={id || name}
           required={required}
         >
           {placeholder && (
@@ -64,6 +80,16 @@ const Select = ({
         <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
           <ChevronDown className="w-4 h-4 text-gray-400" />
         </div>
+        {isClearable && hasValue && !disabled && (
+          <button
+            type="button"
+            onClick={handleClear}
+            className="absolute inset-y-0 right-8 flex items-center justify-center h-full w-8"
+            aria-label="Clear selection"
+          >
+            <X className="w-4 h-4 text-gray-500 hover:text-gray-700" />
+          </button>
+        )}
       </div>
       {error && (
         <p className="mt-1 text-xs text-red-600">
