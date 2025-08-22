@@ -55,6 +55,15 @@ export const useBooksApi = () => {
         }
     }, [apiCall]);
 
+    const updateBookCover = useCallback(async (id, file) => {
+        setButtonLoading(true);
+        try {
+            return await apiCall(() => bookService.updateBookCover(id, file));
+        } finally {
+            setButtonLoading(false);
+        }
+    }, [apiCall]);
+
     return {
         loading,
         buttonLoading,
@@ -66,5 +75,6 @@ export const useBooksApi = () => {
         deleteBook,
         getSingleBook,
         updateBook,
+        updateBookCover,
     };
 };

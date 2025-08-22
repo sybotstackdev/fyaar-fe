@@ -1,6 +1,7 @@
-import React from 'react';
-import { Image as ImageIcon, CheckCircle, PenTool, XCircle, Users, Tag, BookOpen, MapPin, Heart, Star, ChevronsRight } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Image as ImageIcon, CheckCircle, PenTool, XCircle, Users, Tag, BookOpen, MapPin, Heart, Star, ChevronsRight, UploadCloud } from 'lucide-react';
 import Image from 'next/image';
+import { useBooksApi } from '@/app/hooks/apiServiceHooks/useBooksApi';
 
 const InfoPill = ({ text, colorClass, icon: Icon }) => (
     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colorClass}`}>
@@ -21,7 +22,48 @@ const InfoSection = ({ title, children, icon: Icon }) => (
     </div>
 );
 
-const BookSidebar = ({ book }) => {
+const BookSidebar = ({ book, onUpdate, showToast }) => {
+    const { updateBookCover, buttonLoading } = useBooksApi();
+    const fileInputRef = useRef(null);
+    const [isUploading, setIsUploading] = useState(false);
+
+    const handleCoverClick = () => {
+        if (isUploading) return;
+        fileInputRef.current.click();
+    };
+
+    const handleFileChange = async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        if (file.size > 10 * 1024 * 1024) {
+            showToast('File size cannot exceed 10MB.', 'error');
+            return;
+        }
+        if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type)) {
+            showToast('Please select a valid image file (JPEG, JPG, PNG, WebP).', 'error');
+            return;
+        }
+
+        setIsUploading(true);
+        try {
+            const response = await updateBookCover(book._id, file);
+            if (response.success) {
+                onUpdate(response.data);
+            } else {
+                showToast(response.message || 'Failed to update cover.', 'error');
+            }
+        } catch (error) {
+            showToast(error.message || 'An unexpected error occurred.', 'error');
+        } finally {
+            setIsUploading(false);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+        }
+    };
+
+
     const getStatusColor = (status) => {
         switch (status) {
             case 'published': return 'bg-green-100 text-green-800';
@@ -53,24 +95,49 @@ const BookSidebar = ({ book }) => {
 
     return (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            {book.bookCover ? (
-                <div className='relative'>
-                    <Image
-                        src={book.bookCover}
-                        alt={book.title}
-                        fill
-                        className="!relative !w-full !h-64 object-cover rounded-lg shadow-sm"
-                    />
-                </div>
-            ) : (
-                <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
-                    <ImageIcon className="w-12 h-12 text-gray-400" />
-                </div>
-            )}
+            <div className='relative w-[200px] h-[300px] mx-auto rounded-lg overflow-hidden shadow-lg'>
+                <Image
+                    src={book.bookCover || '/placeholder-image.png'}
+                    alt={book.title}
+                    fill
+                    sizes="200px"
+                    className="object-cover"
+                />
+
+                {isUploading && (
+                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center transition-opacity duration-300">
+                        <div className="flex flex-col items-center text-white">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                        </div>
+                    </div>
+                )}
+
+                {!isUploading && (
+                    <button
+                        type="button"
+                        onClick={handleCoverClick}
+                        className="absolute bottom-0 left-0 right-0 w-full text-white bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-colors duration-300 p-2 flex items-center justify-center"
+                        aria-label="Update book cover"
+                        title="Update book cover"
+                    >
+                        <UploadCloud className="w-4 h-4 mr-2" />
+                        <span className="text-sm font-medium">Update Cover</span>
+                    </button>
+                )}
+
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    className="hidden"
+                    accept="image/png, image/jpeg, image/webp"
+                    disabled={isUploading}
+                />
+            </div>
 
             <dl className="mt-6">
                 <InfoSection title="Status" icon={getStatusIcon(book.status)}>
-                     <InfoPill
+                    <InfoPill
                         text={book.status?.charAt(0).toUpperCase() + book.status?.slice(1)}
                         colorClass={getStatusColor(book.status)}
                     />

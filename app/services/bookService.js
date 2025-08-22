@@ -40,5 +40,14 @@ export const bookService = {
     deleteBook: async (id) => {
         const response = await api.delete(`${API_URL}/${id}`)
         return response.data
+    },
+
+    updateBookCover: async (id, file) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        const response = await api.patch(`${API_URL}/${id}/cover`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        return response.data
     }
 };

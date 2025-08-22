@@ -64,8 +64,14 @@ const Page = () => {
 
   const handleUpdateSuccess = () => {
     showToast('Book updated successfully!', 'success')
-    setShowEditModal(false)
-    fetchBookAndChapters(params.slug) // Re-fetch all data
+  }
+
+  const handleUpdateCoverSuccess = (response) => {
+    showToast('Book cover updated successfully!', 'success');
+    setBook(prevBook => ({
+      ...prevBook,
+      bookCover: response.url,
+    }));
   }
 
   const handleChapterSuccess = (updatedOrNewChapter) => {
@@ -179,7 +185,7 @@ const Page = () => {
                 </Button>
               </div>
             </div>
-            <BookSidebar book={book} />
+            <BookSidebar book={book} onUpdate={handleUpdateCoverSuccess} showToast={showToast} />
           </div>
         </div>
       </div>
