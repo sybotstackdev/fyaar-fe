@@ -13,7 +13,7 @@ const BookDetails = ({ book }) => {
                         Description
                     </h3>
                     <div className="bg-gray-50 rounded-lg p-4 prose max-w-none">
-                        <p className="text-gray-700 leading-relaxed">{book.description}</p>
+                        <p className="text-gray-700 leading-relaxed text-sm">{book.description}</p>
                     </div>
                 </div>
             )}

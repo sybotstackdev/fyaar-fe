@@ -134,7 +134,7 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast, o
                                     </div>
                                     {isExpanded && (
                                         <div className="p-3 sm:p-4 border-t border-gray-200 prose max-w-none">
-                                            <p className="text-gray-700 whitespace-pre-wrap text-sm sm:text-base leading-relaxed">{chapter.content}</p>
+                                            <p className="text-gray-700 whitespace-pre-wrap text-sm leading-relaxed">{chapter.content}</p>
                                         </div>
                                     )}
                                 </li>
