@@ -1,7 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { Image as ImageIcon, CheckCircle, PenTool, XCircle, Users, Tag, BookOpen, MapPin, Heart, Star, ChevronsRight, UploadCloud } from 'lucide-react';
+import { Image as ImageIcon, CheckCircle, PenTool, XCircle, Users, Tag, BookOpen, MapPin, Heart, Star, ChevronsRight, UploadCloud, ExternalLink } from 'lucide-react';
 import Image from 'next/image';
 import { useBooksApi } from '@/app/hooks/apiServiceHooks/useBooksApi';
+import Link from 'next/link';
 
 const InfoPill = ({ text, colorClass, icon: Icon }) => (
     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colorClass}`}>
@@ -95,7 +96,7 @@ const BookSidebar = ({ book, onUpdate, showToast }) => {
 
     return (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className='relative w-[200px] h-[300px] mx-auto rounded-lg overflow-hidden shadow-lg'>
+            <div className='relative w-[200px] h-[300px] mx-auto rounded-lg overflow-hidden shadow-lg group'>
                 <Image
                     src={book.bookCover || '/placeholder-image.png'}
                     alt={book.title}
@@ -103,6 +104,16 @@ const BookSidebar = ({ book, onUpdate, showToast }) => {
                     sizes="200px"
                     className="object-cover"
                 />
+
+                <Link
+                    href={book.bookCover || '#'}
+                    target="_blank"
+                    className="absolute top-2 right-2 z-10 bg-black/40 text-white p-1.5 rounded-full hover:bg-black/60 transition-colors duration-200 opacity-0 group-hover:opacity-100"
+                    aria-label="View Book Cover"
+                    title="View Book Cover"
+                >
+                    <ExternalLink className="w-4 h-4" />
+                </Link>
 
                 {isUploading && (
                     <div className="absolute inset-0 bg-black/60 flex items-center justify-center transition-opacity duration-300">
