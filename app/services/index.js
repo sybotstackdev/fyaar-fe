@@ -12,3 +12,4 @@ export { chapterService} from './chapterService'
 export { visualPromptService} from './visualPromptService'
 export { bookService } from './bookService'
 export { bookChapterService } from './bookChapterService';
+export { categoryService } from './categoryService';

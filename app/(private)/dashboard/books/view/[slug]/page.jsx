@@ -13,6 +13,10 @@ import ChapterList from '@/app/components/Books/SingleBook/ChapterList'
 import { useBookOptions } from '@/app/hooks/useBookOptions'
 import EditBook from '@/app/components/Books/EditBook'
 import { useCallback } from 'react'
+import TopHeadingComp from '@/app/components/Common/TopHeadingComp'
+import NotFoundComp from '@/app/components/Common/NotFoundComp'
+import Loader from '@/app/components/Common/Loader'
+import QuickAction from '@/app/components/Common/QuickAction'
 
 const Page = () => {
   const params = useParams()
@@ -107,53 +111,29 @@ const Page = () => {
   }
 
   if (!hasAttemptedFetch || bookLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    )
+    return <Loader />
   }
 
   if (bookError || !book) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-center p-4">
-        <div>
-          <XCircle className="w-16 h-16 mx-auto text-red-500 mb-4" />
-          <h3 className="text-xl font-medium text-gray-900 mb-2">
-            {bookError ? 'Error Loading Book' : 'Book Not Found'}
-          </h3>
-          <p className="text-gray-600 mb-6">
-            {bookError || "The book you're looking for doesn't exist or has been removed."}
-          </p>
-          <Button onClick={() => router.push('/dashboard/books/view')} variant="primary">
-            Back to Books
-          </Button>
-        </div>
-      </div>
+      <NotFoundComp
+        error={bookError}
+        message={bookError || "The book you're looking for doesn't exist or has been removed."}
+        backUrl={'/dashboard/books/view'}
+        variant="primary"
+        title="Error Loading Book"
+        backText="Back to Books"
+      />
     )
   }
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
-        <div className="bg-white shadow-sm border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-4 py-8">
-            <div className="flex items-center justify-between py-6">
-              <div className="flex items-center space-x-4">
-                <button
-                  onClick={() => router.back()}
-                  className="p-2 text-gray-400 hover:text-gray-600 transition-colors duration-200"
-                >
-                  <ArrowLeft className="w-5 h-5" />
-                </button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">Book Details</h1>
-                  <p className="text-gray-600">View and manage book information</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <TopHeadingComp
+          title={'Book Details'}
+          description={'View and manage book information'}
+        />
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 mt-5">
           <div className="lg:col-span-2 space-y-8">
@@ -170,28 +150,14 @@ const Page = () => {
           </div>
 
           <div className="lg:col-span-1 space-y-6">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h3 className="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
-              <div className="space-y-3">
-                <Button
-                  onClick={handleEdit}
-                  variant="primary"
-                  className="w-full flex items-center justify-center"
-                // disabled={buttonLoading}
-                >
-                  <Edit className="w-4 h-4 mr-2" />
-                  Edit Book
-                </Button>
-                <Button
-                  onClick={() => router.push('/dashboard/books/view')}
-                  variant="outline"
-                  className="w-full flex items-center justify-center"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to List
-                </Button>
-              </div>
-            </div>
+            <QuickAction
+              handleEdit={handleEdit}
+              backUrl={'/dashboard/books/view'}
+              backText={'Back to Books'}
+              buttonText={'Edit Book'}
+              buttonIcon={<Edit className="w-4 h-4 mr-2" />}
+              backIcon={<ArrowLeft className="w-4 h-4 mr-2" />}
+            />
             <BookSidebar book={book} onUpdate={handleUpdateCoverSuccess} showToast={showToast} />
           </div>
         </div>
