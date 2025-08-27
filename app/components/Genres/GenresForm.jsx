@@ -24,8 +24,8 @@ const GenresForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
                 }
                 return ''
             case 'description':
-                if (value && value.length > 200) {
-                    return 'Description must be less than 200 characters'
+                if (!value) {
+                    return 'Description is required'
                 }
                 return ''
             case 'isActive':
