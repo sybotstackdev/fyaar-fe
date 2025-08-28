@@ -15,7 +15,7 @@ const Page = () => {
   const [showEditModal, setShowEditModal] = useState(false)
   const [formData, setFormData] = useState({})
   const [toast, setToast] = useState(null)
-  
+
   const { loading, buttonLoading, error, getGenreById, updateGenre } = useGenresApi()
 
   const fetchGenre = async () => {
@@ -28,6 +28,10 @@ const Page = () => {
         setFormData({
           title: response?.data?.title || '',
           description: response?.data?.description || '',
+          descriptionVariant: {
+            name: response?.data?.descriptionVariant?.name || '',
+            description: response?.data?.descriptionVariant?.description || ''
+          },
           isActive: response?.data?.isActive || false
         })
       }
@@ -157,11 +161,10 @@ const Page = () => {
                   <div>
                     <h2 className="text-lg font-bold text-gray-900 mb-2">{genre.title}</h2>
                     <div className="flex items-center space-x-4">
-                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
-                        genre.isActive 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-gray-100 text-gray-800'
-                      }`}>
+                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${genre.isActive
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-gray-100 text-gray-800'
+                        }`}>
                         {genre.isActive ? (
                           <CheckCircle className="w-4 h-4 mr-1" />
                         ) : (
@@ -185,6 +188,34 @@ const Page = () => {
                         <p className="text-gray-700 leading-relaxed text-xs">{genre.description}</p>
                       ) : (
                         <p className="text-gray-500 italic text-xs">No description provided</p>
+                      )}
+                    </div>
+                  </div>
+                  {/* Description Variant */}
+                  <div>
+                    <h3 className="text-lg font-medium text-gray-900 mb-3 flex items-center">
+                      <FileText className="w-5 h-5 mr-2 text-gray-400" />
+                      Variant Name
+                    </h3>
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      {genre.descriptionVariant?.name ? (
+                        <p className="text-gray-700 leading-relaxed text-xs">{genre.descriptionVariant?.name}</p>
+                      ) : (
+                        <p className="text-gray-500 italic text-xs">No variant name provided</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-lg font-medium text-gray-900 mb-3 flex items-center">
+                      <FileText className="w-5 h-5 mr-2 text-gray-400" />
+                      Variant Description
+                    </h3>
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      {genre.descriptionVariant?.description ? (
+                        <p className="text-gray-700 leading-relaxed text-xs">{genre.descriptionVariant?.description}</p>
+                      ) : (
+                        <p className="text-gray-500 italic text-xs">No variant description provided</p>
                       )}
                     </div>
                   </div>
@@ -217,18 +248,18 @@ const Page = () => {
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
               <h3 className="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
               <div className="space-y-3">
-                <Button 
-                  onClick={handleEdit} 
-                  variant="primary" 
+                <Button
+                  onClick={handleEdit}
+                  variant="primary"
                   className="w-full flex items-center justify-center"
                   disabled={buttonLoading}
                 >
                   <Edit className="w-4 h-4 mr-2" />
                   Edit Genre
                 </Button>
-                <Button 
-                  onClick={() => router.push('/dashboard/settings/genres')} 
-                  variant="outline" 
+                <Button
+                  onClick={() => router.push('/dashboard/settings/genres')}
+                  variant="outline"
                   className="w-full flex items-center justify-center"
                 >
                   <ArrowLeft className="w-4 h-4 mr-2" />
@@ -243,11 +274,10 @@ const Page = () => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-500">Status</span>
-                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                    genre.isActive 
-                      ? 'bg-green-100 text-green-800' 
-                      : 'bg-gray-100 text-gray-800'
-                  }`}>
+                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${genre.isActive
+                    ? 'bg-green-100 text-green-800'
+                    : 'bg-gray-100 text-gray-800'
+                    }`}>
                     {genre.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </div>
