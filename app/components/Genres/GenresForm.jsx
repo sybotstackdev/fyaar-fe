@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react'
 import Input from '../ui/Input'
 import Button from '../ui/Button'
 import Select from '../ui/Select'
-import TextArea from '../ui/TextArea'
 
 
 const GenresForm = ({ setShowModal, formData, setFormData, isEdit = false, showToast, getGenresData, genresId }) => {
@@ -37,16 +36,6 @@ const GenresForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
                     return 'Description is required'
                 }
                 return ''
-            case 'descriptionVariant.name':
-                if (value && value.length < 1) {
-                    return 'Variant name must be at least 1 characters';
-                }
-                return '';
-            case 'descriptionVariant.description':
-                if (value && value.length < 1) {
-                    return 'Variant description must be at least 1 characters';
-                }
-                return '';
             case 'isActive':
                 if (value === null || value === undefined) {
                     return 'Status is required'
@@ -62,44 +51,19 @@ const GenresForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
         if (name === "isActive") {
             value = value === "active" ? true : false;
         }
+        setFormData((prev) => ({ ...prev, [name]: value }));
 
-        if (name.includes('.')) {
-            const [outerKey, innerKey] = name.split('.');
-            setFormData((prev) => ({
-                ...prev,
-                [outerKey]: {
-                    ...prev[outerKey],
-                    [innerKey]: value,
-                },
-            }));
-        } else {
-            setFormData((prev) => ({ ...prev, [name]: value }));
-        }
 
         // Validate the field on change
         const fieldError = validateField(name, value);
-        if (name.includes('.')) {
-            const [outerKey, innerKey] = name.split('.');
-            setError((prev) => ({
-                ...prev,
-                [outerKey]: {
-                    ...prev[outerKey],
-                    [innerKey]: fieldError,
-                },
-            }));
-        } else {
-            setError((prev) => ({ ...prev, [name]: fieldError }));
-        }
+        setError((prev) => ({ ...prev, [name]: fieldError }));
+
     };
     const validateForm = () => {
         const errors = {}
         errors.title = validateField('title', formData.title)
         errors.description = validateField('description', formData.description)
         errors.isActive = validateField('isActive', formData.isActive)
-        errors.descriptionVariant = {
-            name: validateField('descriptionVariant.name', formData.descriptionVariant?.name),
-            description: validateField('descriptionVariant.description', formData.descriptionVariant?.description)
-        };
 
 
         setError(errors)
@@ -165,24 +129,6 @@ const GenresForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
                     value={formData.description || ''}
                     onChange={handleChange}
                     error={error.description}
-                />
-
-                <Input
-                    label="Description Variant Name"
-                    placeholder="Enter genre description variant name"
-                    name="descriptionVariant.name"
-                    value={formData.descriptionVariant?.name || ''}
-                    onChange={handleChange}
-                    error={error.descriptionVariant?.name}
-                />
-
-                <TextArea
-                    label="Description Variant Description"
-                    placeholder="Enter genre description variant description"
-                    name="descriptionVariant.description"
-                    value={formData.descriptionVariant?.description || ''}
-                    onChange={handleChange}
-                    error={error.descriptionVariant?.description}
                 />
 
                 <Select

@@ -12,6 +12,8 @@ import { usePlotApi } from '../../hooks/apiServiceHooks/usePlotApi'
 import { useEndingApi } from '../../hooks/apiServiceHooks/useEndingApi'
 import Button from '../ui/Button'
 import { Tag, MessageSquare, User2, MapPin, Flame, Flag, BookText } from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import usePrevious from '../../hooks/usePrevious'
 
 const GenerateBook = () => {
     const iconsDefaultClasses = "w-5 h-5 text-gray-500";
@@ -57,7 +59,7 @@ const GenerateBook = () => {
             defaultSelectionMode: 'multi-select',
         },
         spiceAndMood: {
-            title: 'Spice and Mood Level',
+            title: 'Spice Level',
             icon: <Flame className={iconsDefaultClasses} />,
             useApiHook: useSpicemoodApi,
             fetchFunctionKey: 'getAllSpicemoods',
@@ -76,14 +78,29 @@ const GenerateBook = () => {
 
     const [viewMode, setViewMode] = useState('selection')
 
-    const [storyData, setStoryData] = useState(
+    const defaultValues = useMemo(() => Object.keys(storyOptionsConfig).reduce((acc, key) => {
+        acc[key] = {
+            selected: [],
+            selectionMode: storyOptionsConfig[key].defaultSelectionMode,
+        }
+        return acc
+    }, {}), [storyOptionsConfig])
+
+    const { register, handleSubmit, watch, setValue, getValues, formState: { errors, isValid } } = useForm({
+        defaultValues,
+        mode: 'onChange',
+    })
+    const formValues = watch()
+    const genresSelection = watch('genres')
+    const plotsSelection = watch('plots')
+    const prevGenresSelection = usePrevious(genresSelection)
+
+    const [storyDetails, setStoryDetails] = useState(
         Object.keys(storyOptionsConfig).reduce((acc, key) => {
             acc[key] = {
                 options: [],
-                selected: [],
                 error: '',
                 isLoading: storyOptionsConfig[key].useApiHook ? true : false,
-                selectionMode: storyOptionsConfig[key].defaultSelectionMode,
             }
             return acc
         }, {})
@@ -115,7 +132,7 @@ const GenerateBook = () => {
             const config = storyOptionsConfig[key]
 
             if (!config.useApiHook) {
-                setStoryData(prev => ({
+                setStoryDetails(prev => ({
                     ...prev,
                     [key]: { ...prev[key], options: config.staticOptions || [], isLoading: false }
                 }))
@@ -129,13 +146,13 @@ const GenerateBook = () => {
                 const response = await fetchFunction(queryParams)
                 if (response?.success && response?.data?.results) {
                     const mappedOptions = response.data.results.map(config.mapResponse)
-                    setStoryData(prev => ({ ...prev, [key]: { ...prev[key], options: mappedOptions, isLoading: false } }))
+                    setStoryDetails(prev => ({ ...prev, [key]: { ...prev[key], options: mappedOptions, isLoading: false } }))
                 } else {
                     throw new Error(`API response for ${key} was not successful or missing data.`)
                 }
             } catch (error) {
                 console.error(`Failed to load ${key}:`, error)
-                setStoryData(prev => ({ ...prev, [key]: { ...prev[key], error: `Failed to load ${config.title}.`, isLoading: false } }))
+                setStoryDetails(prev => ({ ...prev, [key]: { ...prev[key], error: `Failed to load ${config.title}.`, isLoading: false } }))
             }
         }
     }, [])
@@ -144,108 +161,99 @@ const GenerateBook = () => {
         fetchAllData()
     }, [fetchAllData])
 
-    const handleSelectionChange = (key, newSelection, mode = 'multi-select') => {
-        setStoryData(prev => {
-            let newState = { ...prev };
+    useEffect(() => {
+        if (!prevGenresSelection || !storyDetails.plots.options.length) return;
 
-            newState[key] = {
-                ...prev[key],
-                selected: newSelection,
-                selectionMode: mode,
-                error: mode === 'random' ? '' : (newSelection.length === 0 ? `Please select at least one ${storyOptionsConfig[key].title.toLowerCase()}.` : '')
-            };
+        const prevMode = prevGenresSelection.selectionMode;
+        const currentMode = genresSelection.selectionMode;
+        const prevSelected = prevGenresSelection.selected;
+        const currentSelected = genresSelection.selected;
 
-            if (key === 'genres') {
-                const prevGenreMode = prev.genres.selectionMode;
-                const currentGenreMode = mode;
+        const modesChanged = prevMode !== currentMode;
+        const selectionChanged = JSON.stringify(prevSelected) !== JSON.stringify(currentSelected);
 
-                newState.genres = {
-                    ...prev.genres,
-                    selected: newSelection,
-                    selectionMode: mode,
-                    error: mode === 'random' ? '' : (newSelection.length === 0 ? `Please select at least one ${storyOptionsConfig.genres.title.toLowerCase()}.` : '')
-                };
-
-                const newSelectedGenreIds = new Set(newState.genres.selected);
-                const currentAllPlotsOptions = prev.plots.options;
-                const plotsRelevantToNewGenres = currentAllPlotsOptions.filter(plot => newSelectedGenreIds.has(plot.genre));
-                const relevantPlotIds = plotsRelevantToNewGenres.map(plot => plot.id);
-
-                if (currentGenreMode === 'random' && prevGenreMode !== 'random') {
-                    newState.plots = {
-                        ...prev.plots,
-                        selected: [],
-                        selectionMode: 'random',
-                        error: ''
-                    };
-                } else if (currentGenreMode !== 'random' && prevGenreMode === 'random') {
-                    newState.plots = {
-                        ...prev.plots,
-                        selected: [],
-                        selectionMode: 'multi-select',
-                        error: `Please select at least one ${storyOptionsConfig.plots.title.toLowerCase()}.`
-                    };
-                } else if (currentGenreMode !== 'random') {
-                    if (prev.plots.selectionMode === 'select-all') {
-                        newState.plots = {
-                            ...prev.plots,
-                            selected: relevantPlotIds, // Set to ALL plots relevant to NEW genres
-                            selectionMode: 'select-all',
-                            error: ''
-                        };
-                    }
-                    else if (prev.plots.selectionMode === 'multi-select') {
-                        const plotsToKeep = prev.plots.selected.filter(plotId => relevantPlotIds.includes(plotId));
-                        newState.plots = {
-                            ...prev.plots,
-                            selected: plotsToKeep,
-                            error: (plotsToKeep.length === 0 && prev.plots.selectionMode !== 'random') ? `Please select at least one ${storyOptionsConfig.plots.title.toLowerCase()}.` : ''
-                        };
-                    }
-                }
+        if (modesChanged) {
+            if (currentMode === 'random') {
+                setValue('plots.selected', [], { shouldValidate: true });
+                setValue('plots.selectionMode', 'random', { shouldValidate: true });
+            } else {
+                setValue('plots.selected', [], { shouldValidate: true });
+                setValue('plots.selectionMode', 'multi-select', { shouldValidate: true });
             }
+        } else if (selectionChanged && currentMode !== 'random' && plotsSelection.selectionMode !== 'random') {
+            const newSelectedGenreIds = new Set(currentSelected);
+            const plotsRelevantToNewGenres = storyDetails.plots.options.filter(plot => newSelectedGenreIds.has(plot.genre));
+            const relevantPlotIds = plotsRelevantToNewGenres.map(plot => plot.id);
 
-            return newState;
-        });
-    }
-
-    const isSubmitDisabled = useMemo(() => {
-        for (const key in storyData) {
-            const category = storyData[key]
-            if (category.isLoading) {
-                return true;
-            }
-            if (category.selected.length === 0 && category.selectionMode !== 'random') {
-                return true;
-            }
-            if (key === 'plots' && storyData.genres.selected.length > 0 && category.selectionMode !== 'random') {
-                const selectedGenreIds = new Set(storyData.genres.selected);
-                const selectedPlotGenres = new Set(
-                    category.selected.map(plotId => {
-                        const plot = category.options.find(p => p.id === plotId);
-                        return plot ? plot.genre : null;
-                    }).filter(Boolean)
-                );
-
-                for (const genreId of selectedGenreIds) {
-                    if (!selectedPlotGenres.has(genreId)) {
-                        return true;
-                    }
-                }
+            if (plotsSelection.selectionMode === 'select-all') {
+                setValue('plots.selected', relevantPlotIds, { shouldValidate: true });
+            } else if (plotsSelection.selectionMode === 'multi-select') {
+                const plotsToKeep = plotsSelection.selected.filter(plotId => relevantPlotIds.includes(plotId));
+                setValue('plots.selected', plotsToKeep, { shouldValidate: true });
             }
         }
-        return false;
-    }, [storyData])
+    }, [genresSelection, prevGenresSelection, plotsSelection.selectionMode, setValue, storyDetails.plots.options]);
+
+
+    useEffect(() => {
+        Object.keys(storyOptionsConfig).forEach(key => {
+            register(`${key}.selected`, {
+                validate: (value, formValues) => {
+                    const { selectionMode } = formValues[key];
+                    if (selectionMode !== 'random' && value.length === 0) {
+                        return `Please select at least one ${storyOptionsConfig[key].title.toLowerCase()}.`;
+                    }
+                    if (key === 'plots' && formValues.genres.selected.length > 0 && selectionMode !== 'random') {
+                        const selectedGenreIds = new Set(formValues.genres.selected);
+                        const selectedPlotGenres = new Set(
+                            value.map(plotId => {
+                                const plot = storyDetails.plots.options.find(p => p.id === plotId);
+                                return plot ? plot.genre : null;
+                            }).filter(Boolean)
+                        );
+                        for (const genreId of selectedGenreIds) {
+                            if (!selectedPlotGenres.has(genreId)) {
+                                return 'Please select at least one plot for each selected genre.';
+                            }
+                        }
+                    }
+                    return true;
+                }
+            });
+            register(`${key}.selectionMode`);
+        });
+    }, [register, storyOptionsConfig, storyDetails.plots.options]);
+
+    const handleSelectionChange = (key, newSelection, mode = 'multi-select') => {
+        setValue(`${key}.selected`, newSelection, { shouldValidate: true })
+        setValue(`${key}.selectionMode`, mode, { shouldValidate: true })
+    }
+
+    const isAnyCategoryLoading = useMemo(() => {
+        return Object.values(storyDetails).some(category => category.isLoading)
+    }, [storyDetails])
 
     const handleGenerateBatch = (submissionData) => {
         console.log('Final Submission Data:', submissionData)
         alert('Batch generation initiated! Check console for details.')
     }
 
+    const onPreview = () => {
+        setViewMode('preview')
+    }
+
     if (viewMode === 'preview') {
+        const storyDataForPreview = Object.keys(formValues).reduce((acc, key) => {
+            acc[key] = {
+                ...formValues[key],
+                ...storyDetails[key],
+            }
+            return acc
+        }, {})
+
         return (
             <PreviewScreen
-                storyData={storyData}
+                storyData={storyDataForPreview}
                 storyOptionsConfig={storyOptionsConfig}
                 onBack={() => setViewMode('selection')}
                 onSubmit={handleGenerateBatch}
@@ -260,49 +268,52 @@ const GenerateBook = () => {
                 <p className="text-gray-600 mt-2">Story engine options</p>
             </div>
 
-            <div className="w-full">
-                {Object.entries(storyData).map(([key, data], index) => (
-                    <div key={key} className={`${index !== 0 ? 'mt-10' : ''}`}>
-                        {key === 'plots' ? (
-                            <PlotSelectionCard
-                                title={storyOptionsConfig[key].title}
-                                icon={storyOptionsConfig[key].icon}
-                                allPlots={data.options}
-                                selectedGenres={storyData.genres.selected}
-                                allGenres={storyData.genres.options}
-                                selectedPlots={data.selected}
-                                onPlotSelectionChange={(newSelection, mode) => handleSelectionChange(key, newSelection, mode)}
-                                error={data.error}
-                                isLoading={data.isLoading}
-                                currentModeFromParent={data.selectionMode}
-                                isModeControlledByParent={storyData.genres.selectionMode === 'random'}
-                            />
-                        ) : (
-                            <SelectionCard
-                                title={storyOptionsConfig[key].title}
-                                icon={storyOptionsConfig[key].icon}
-                                options={data.options}
-                                selectedOptions={data.selected}
-                                onSelectionChange={(newSelection, mode) => handleSelectionChange(key, newSelection, mode)}
-                                minSelection={1}
-                                error={data.error}
-                                isLoading={data.isLoading}
-                                currentModeFromParent={data.selectionMode}
-                            />
-                        )}
-                    </div>
-                ))}
-            </div>
+            <form onSubmit={handleSubmit(onPreview)} className="w-full">
+                {Object.entries(storyDetails).map(([key, data], index) => {
+                    const fieldError = errors[key]?.selected?.message;
+                    return (
+                        <div key={key} className={`${index !== 0 ? 'mt-10' : ''}`}>
+                            {key === 'plots' ? (
+                                <PlotSelectionCard
+                                    title={storyOptionsConfig[key].title}
+                                    icon={storyOptionsConfig[key].icon}
+                                    allPlots={data.options}
+                                    selectedGenres={formValues.genres.selected}
+                                    allGenres={storyDetails.genres.options}
+                                    selectedPlots={formValues.plots.selected}
+                                    onPlotSelectionChange={(newSelection, mode) => handleSelectionChange(key, newSelection, mode)}
+                                    error={fieldError}
+                                    isLoading={data.isLoading}
+                                    currentModeFromParent={formValues.plots.selectionMode}
+                                    isModeControlledByParent={formValues.genres.selectionMode === 'random'}
+                                />
+                            ) : (
+                                <SelectionCard
+                                    title={storyOptionsConfig[key].title}
+                                    icon={storyOptionsConfig[key].icon}
+                                    options={data.options}
+                                    selectedOptions={formValues[key]?.selected || []}
+                                    onSelectionChange={(newSelection, mode) => handleSelectionChange(key, newSelection, mode)}
+                                    minSelection={1}
+                                    error={fieldError}
+                                    isLoading={data.isLoading}
+                                    currentModeFromParent={formValues[key]?.selectionMode}
+                                />
+                            )}
+                        </div>
+                    )
+                })}
 
-            <div className="flex justify-end pt-4">
-                <Button
-                    onClick={() => setViewMode('preview')}
-                    disabled={isSubmitDisabled}
-                    className="w-full sm:w-auto"
-                >
-                    Generate Book
-                </Button>
-            </div>
+                <div className="flex justify-end pt-4">
+                    <Button
+                        type="submit"
+                        disabled={!isValid || isAnyCategoryLoading}
+                        className="w-full sm:w-auto"
+                    >
+                        Generate Book
+                    </Button>
+                </div>
+            </form>
         </div>
     )
 }

@@ -4,7 +4,6 @@ import React, { useState } from 'react'
 import Input from '../ui/Input'
 import Button from '../ui/Button'
 import Select from '../ui/Select'
-import MultiSelect from '../ui/MultiSelect'
 import TextArea from '../ui/TextArea'
 
 
@@ -80,7 +79,7 @@ const SpiceMoodForm = ({ setShowModal, formData, setFormData, isEdit = false, sh
                 }
 
             } else {
-                showToast(isEdit ? 'Genre updated successfully!' : 'Genre created successfully!', 'success')
+                showToast(isEdit ? 'Spice updated successfully!' : 'Spice created successfully!', 'success')
                 setError({})
                 setFormData({})
                 setShowModal(false)
@@ -92,37 +91,6 @@ const SpiceMoodForm = ({ setShowModal, formData, setFormData, isEdit = false, sh
 
         }
     }
-    const allMoodSpiceBlendOptions = [
-        { value: 'Purely emotional', label: 'Purely emotional' },
-        { value: 'Blushes', label: 'Blushes' },
-        { value: 'Longing looks', label: 'Longing looks' },
-        { value: 'Soft build-up', label: 'Soft build-up' },
-        { value: 'No spice', label: 'No spice' },
-        { value: 'Just a hug', label: 'Just a hug' },
-
-        { value: 'Gentle romance', label: 'Gentle romance' },
-        { value: 'Emotional closeness', label: 'Emotional closeness' },
-        { value: 'A kiss', label: 'A kiss' },
-        { value: 'Slow burn', label: 'Slow burn' },
-        { value: 'Suggestive', label: 'Suggestive' },
-        { value: 'Restrained', label: 'Restrained' },
-
-        { value: 'Realistic heat', label: 'Realistic heat' },
-        { value: 'Stumbles', label: 'Stumbles' },
-        { value: 'Awkwardness', label: 'Awkwardness' },
-        { value: 'Vulnerability', label: 'Vulnerability' },
-        { value: 'Mild sex scenes', label: 'Mild sex scenes' },
-
-        { value: 'Intense passion', label: 'Intense passion' },
-        { value: 'Open desire', label: 'Open desire' },
-        { value: 'Emotionally driven sex', label: 'Emotionally driven sex' },
-        { value: 'Rawness', label: 'Rawness' },
-
-        { value: 'Fully unfiltered desire', label: 'Fully unfiltered desire' },
-        { value: 'Explicit', label: 'Explicit' },
-        { value: 'Dominant/submissive energy', label: 'Dominant/submissive energy' },
-        { value: 'Still tasteful', label: 'Still tasteful' }
-    ];
 
     return (
         <div className="space-y-6">
@@ -146,31 +114,7 @@ const SpiceMoodForm = ({ setShowModal, formData, setFormData, isEdit = false, sh
                     onChange={handleChange}
                     error={error.description}
                 />
-                <MultiSelect
-                    options={allMoodSpiceBlendOptions}
-                    value={formData?.spiceBlend}
-                    onChange={(e) => handleChange(e)}
-                    label="Spice Blend"
-                    placeholder="Choose spice blend..."
-                    name='spiceBlend'
-                />
-                <Select
-                    label="Intensity"
-                    value={formData?.intensity}
-                    name="intensity"
-                    options={[
-                        { value: 'Low', label: 'Low' },
-                        { value: 'Low–Med', label: 'Low–Med' },
-                        { value: 'Medium', label: 'Medium' },
-                        { value: 'High', label: 'High' },
-                        { value: 'Very High', label: 'Very High' },
 
-                    ]}
-
-                    onChange={(e) => handleChange(e)}
-                    placeholder="Select intensity"
-                    required
-                />
                 <Select
                     label="Status"
                     error={error.isActive}

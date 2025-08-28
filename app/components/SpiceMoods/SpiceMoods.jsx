@@ -42,8 +42,6 @@ const SpiceMood = () => {
       comboName: '',
       description: '',
       isActive: false,
-      spiceBlend: [],
-      intensity: ""
     }
   )
   const [isEdit, setIsEdit] = useState(false)
@@ -116,8 +114,6 @@ const SpiceMood = () => {
       isActive: spicemood.isActive,
       comboName: spicemood.comboName,
       description: spicemood.description,
-      spiceBlend: spicemood.spiceBlend,
-      intensity: spicemood.intensity
     })
     setSpicemoodId(spicemood.id)
   }
@@ -164,28 +160,11 @@ const SpiceMood = () => {
       comboName: '',
       description: '',
       isActive: false,
-      spiceBlend: [],
-      intensity: ""
     })
     setIsEdit(false)
     setShowModal(true)
   }
-  const showIntesity = (intensity) => {
-    switch (intensity) {
-      case "Low":
-        return <span className='text-green-500'>Low</span>
-      case "Low–Med":
-        return <span className='text-yellow-500'> Low Med</span>
-      case "Medium":
-        return <span className='text-blue-500'> Medium</span>
-      case "High":
-        return <span className='text-orange-500'> High</span>
-      case "Very High":
-        return <span className='text-red-500'> Very High</span>
-      default:
-        return <span className='text-gray-500'> Medium</span>
-    }
-  }
+ 
   return (
     <div className="space-y-6 ">
       {/* Header */}
@@ -290,22 +269,6 @@ const SpiceMood = () => {
                 </TableHeaderCell>
                 <TableHeaderCell
                   sortable
-                  onSort={() => handleSort('intensity')}
-                  sortDirection={getSortDirection('intensity')}
-                  className="w-2/8 min-w-[100px]"
-                >
-                  Intensity
-                </TableHeaderCell>
-                <TableHeaderCell
-                  sortable
-                  onSort={() => handleSort('spiceBlend')}
-                  sortDirection={getSortDirection('spiceBlend')}
-                  className="w-2/5 min-w-[300px]"
-                >
-                  Spice Blend
-                </TableHeaderCell>
-                <TableHeaderCell
-                  sortable
                   onSort={() => handleSort('status')}
                   sortDirection={getSortDirection('status')}
                   className="w-1/6 min-w-[100px]"
@@ -339,17 +302,6 @@ const SpiceMood = () => {
                   <TableCell className="w-2/5 min-w-[300px]">
                     <span className="text-gray-600 truncate block" title={spicemood.description || "No description"}>
                       {spicemood.description || "No description"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="w-2/8 min-w-[100px]">
-                    <span className="text-gray-600 truncate block" title={spicemood.intensity}>
-                      {showIntesity(spicemood.intensity)}
-
-                    </span>
-                  </TableCell>
-                  <TableCell className="w-2/5 min-w-[300px]">
-                    <span className="text-gray-600 truncate block" title={spicemood.spiceBlend}>
-                      {spicemood.spiceBlend.map((spice) => spice).join(', ')}
                     </span>
                   </TableCell>
                   <TableCell className="w-1/6 min-w-[100px]">

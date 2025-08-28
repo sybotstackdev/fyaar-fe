@@ -41,10 +41,6 @@ const Genres = () => {
     {
       title: '',
       description: '',
-      descriptionVariant: {
-        name: '',
-        description: ''
-      },
       isActive: false
     }
   )
@@ -117,11 +113,7 @@ const Genres = () => {
     setFormData({
       isActive: genre.isActive,
       title: genre.title,
-      description: genre.description,
-      descriptionVariant: {
-        name: genre.descriptionVariant?.name || '',
-        description: genre.descriptionVariant?.description || ''
-      }
+      description: genre.description
     })
     setGenresId(genre.id)
   }
@@ -169,10 +161,6 @@ const Genres = () => {
     setFormData({
       title: '',
       description: '',
-      descriptionVariant: {
-        name: '',
-        description: ''
-      },
       isActive: true
     });
     setShowModal(true)

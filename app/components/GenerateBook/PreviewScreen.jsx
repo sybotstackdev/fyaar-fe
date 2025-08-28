@@ -24,7 +24,7 @@ const PreviewScreen = ({ storyData, storyOptionsConfig, onBack, onSubmit }) => {
                     items: [],
                 };
 
-                if (value.selectionMode === 'multi-select') {
+                if (value.selectionMode === 'multi-select' || value.selectionMode === 'select-all') {
                     if (key === 'plots') {
                         const plotsByGenreForPayload = value.selected.reduce((plotAcc, plotId) => {
                             const plot = value.options.find(opt => opt.id === plotId);
@@ -37,7 +37,10 @@ const PreviewScreen = ({ storyData, storyOptionsConfig, onBack, onSubmit }) => {
                             return plotAcc;
                         }, {});
                         categoryPayload.items = plotsByGenreForPayload;
-                    } else {
+                    } else if (value.selectionMode === 'select-all') {
+                        categoryPayload.items = value.options.map(option => ({ id: option.id, name: option.name }));
+                    }
+                    else {
                         categoryPayload.items = value.selected.map(id => {
                             const option = value.options.find(opt => opt.id === id);
                             return { id: option.id, name: option ? option.name : 'Unknown' };

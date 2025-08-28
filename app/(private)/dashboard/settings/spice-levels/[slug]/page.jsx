@@ -15,7 +15,7 @@ const Page = () => {
   const [showEditModal, setShowEditModal] = useState(false)
   const [formData, setFormData] = useState({})
   const [toast, setToast] = useState(null)
-  
+
   const { loading, buttonLoading, error, getSpicemoodById, updateSpicemood } = useSpicemoodApi()
 
   const fetchSpicemood = async () => {
@@ -29,8 +29,6 @@ const Page = () => {
           comboName: response?.data?.comboName || '',
           description: response?.data?.description || '',
           isActive: response?.data?.isActive || false,
-          spiceBlend: response?.data?.spiceBlend || [],
-          intensity: response?.data?.intensity || ''
         })
       }
     } catch (error) {
@@ -72,22 +70,6 @@ const Page = () => {
     })
   }
 
-  const showIntensity = (intensity) => {
-    switch (intensity) {
-      case "Low":
-        return <span className='text-green-500 font-medium'>Low</span>
-      case "Low–Med":
-        return <span className='text-yellow-500 font-medium'>Low–Med</span>
-      case "Medium":
-        return <span className='text-blue-500 font-medium'>Medium</span>
-      case "High":
-        return <span className='text-orange-500 font-medium'>High</span>
-      case "Very High":
-        return <span className='text-red-500 font-medium'>Very High</span>
-      default:
-        return <span className='text-gray-500 font-medium'>Medium</span>
-    }
-  }
 
   if (loading) {
     return (
@@ -176,11 +158,10 @@ const Page = () => {
                   <div>
                     <h2 className="text-lg font-bold text-gray-900 mb-2">{spicemood.comboName}</h2>
                     <div className="flex items-center space-x-4">
-                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
-                        spicemood.isActive 
-                          ? 'bg-green-100 text-green-800' 
+                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${spicemood.isActive
+                          ? 'bg-green-100 text-green-800'
                           : 'bg-gray-100 text-gray-800'
-                      }`}>
+                        }`}>
                         {spicemood.isActive ? (
                           <CheckCircle className="w-4 h-4 mr-1" />
                         ) : (
@@ -208,40 +189,6 @@ const Page = () => {
                     </div>
                   </div>
 
-                  {/* Intensity */}
-                  <div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-3 flex items-center">
-                      <Flame className="w-5 h-5 mr-2 text-gray-400" />
-                      Intensity Level
-                    </h3>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      {showIntensity(spicemood.intensity)}
-                    </div>
-                  </div>
-
-                  {/* Spice Blend */}
-                  <div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-3 flex items-center">
-                      <Tag className="w-5 h-5 mr-2 text-gray-400" />
-                      Spice Blend
-                    </h3>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      {spicemood.spiceBlend && spicemood.spiceBlend.length > 0 ? (
-                        <div className="flex flex-wrap gap-2">
-                          {spicemood.spiceBlend.map((spice, index) => (
-                            <span
-                              key={index}
-                              className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800"
-                            >
-                              {spice}
-                            </span>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-gray-500 italic">No spice blend defined</p>
-                      )}
-                    </div>
-                  </div>
 
                   {/* Metadata */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -271,18 +218,18 @@ const Page = () => {
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
               <h3 className="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
               <div className="space-y-3">
-                <Button 
-                  onClick={handleEdit} 
-                  variant="primary" 
+                <Button
+                  onClick={handleEdit}
+                  variant="primary"
                   className="w-full flex items-center justify-center"
                   disabled={buttonLoading}
                 >
                   <Edit className="w-4 h-4 mr-2" />
                   Edit Spice Level
                 </Button>
-                <Button 
-                  onClick={() => router.push('/dashboard/settings/spice-levels')} 
-                  variant="outline" 
+                <Button
+                  onClick={() => router.push('/dashboard/settings/spice-levels')}
+                  variant="outline"
                   className="w-full flex items-center justify-center"
                 >
                   <ArrowLeft className="w-4 h-4 mr-2" />
@@ -297,11 +244,10 @@ const Page = () => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-500">Status</span>
-                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                    spicemood.isActive 
-                      ? 'bg-green-100 text-green-800' 
+                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${spicemood.isActive
+                      ? 'bg-green-100 text-green-800'
                       : 'bg-gray-100 text-gray-800'
-                  }`}>
+                    }`}>
                     {spicemood.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </div>
@@ -312,14 +258,6 @@ const Page = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-500">Description Length</span>
                   <span className="text-sm text-gray-900">{spicemood.description?.length || 0} characters</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-500">Spice Blend Count</span>
-                  <span className="text-sm text-gray-900">{spicemood.spiceBlend?.length || 0} items</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-500">Intensity</span>
-                  <span className="text-sm text-gray-900">{showIntensity(spicemood.intensity)}</span>
                 </div>
               </div>
             </div>

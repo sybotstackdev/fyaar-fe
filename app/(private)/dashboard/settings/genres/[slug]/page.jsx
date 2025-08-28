@@ -28,10 +28,6 @@ const Page = () => {
         setFormData({
           title: response?.data?.title || '',
           description: response?.data?.description || '',
-          descriptionVariant: {
-            name: response?.data?.descriptionVariant?.name || '',
-            description: response?.data?.descriptionVariant?.description || ''
-          },
           isActive: response?.data?.isActive || false
         })
       }
@@ -188,34 +184,6 @@ const Page = () => {
                         <p className="text-gray-700 leading-relaxed text-xs">{genre.description}</p>
                       ) : (
                         <p className="text-gray-500 italic text-xs">No description provided</p>
-                      )}
-                    </div>
-                  </div>
-                  {/* Description Variant */}
-                  <div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-3 flex items-center">
-                      <FileText className="w-5 h-5 mr-2 text-gray-400" />
-                      Variant Name
-                    </h3>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      {genre.descriptionVariant?.name ? (
-                        <p className="text-gray-700 leading-relaxed text-xs">{genre.descriptionVariant?.name}</p>
-                      ) : (
-                        <p className="text-gray-500 italic text-xs">No variant name provided</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-3 flex items-center">
-                      <FileText className="w-5 h-5 mr-2 text-gray-400" />
-                      Variant Description
-                    </h3>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      {genre.descriptionVariant?.description ? (
-                        <p className="text-gray-700 leading-relaxed text-xs">{genre.descriptionVariant?.description}</p>
-                      ) : (
-                        <p className="text-gray-500 italic text-xs">No variant description provided</p>
                       )}
                     </div>
                   </div>
