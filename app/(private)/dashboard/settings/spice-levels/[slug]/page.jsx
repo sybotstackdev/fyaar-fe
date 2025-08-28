@@ -29,7 +29,7 @@ const Page = () => {
           comboName: response?.data?.comboName || '',
           description: response?.data?.description || '',
           isActive: response?.data?.isActive || false,
-          moodSpiceBlend: response?.data?.moodSpiceBlend || [],
+          spiceBlend: response?.data?.spiceBlend || [],
           intensity: response?.data?.intensity || ''
         })
       }
@@ -219,16 +219,16 @@ const Page = () => {
                     </div>
                   </div>
 
-                  {/* Mood Spice Blend */}
+                  {/* Spice Blend */}
                   <div>
                     <h3 className="text-lg font-medium text-gray-900 mb-3 flex items-center">
                       <Tag className="w-5 h-5 mr-2 text-gray-400" />
-                      Mood Spice Blend
+                      Spice Blend
                     </h3>
                     <div className="bg-gray-50 rounded-lg p-4">
-                      {spicemood.moodSpiceBlend && spicemood.moodSpiceBlend.length > 0 ? (
+                      {spicemood.spiceBlend && spicemood.spiceBlend.length > 0 ? (
                         <div className="flex flex-wrap gap-2">
-                          {spicemood.moodSpiceBlend.map((spice, index) => (
+                          {spicemood.spiceBlend.map((spice, index) => (
                             <span
                               key={index}
                               className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800"
@@ -238,7 +238,7 @@ const Page = () => {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-gray-500 italic">No mood spice blend defined</p>
+                        <p className="text-gray-500 italic">No spice blend defined</p>
                       )}
                     </div>
                   </div>
@@ -314,8 +314,8 @@ const Page = () => {
                   <span className="text-sm text-gray-900">{spicemood.description?.length || 0} characters</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-500">Mood Spice Blend Count</span>
-                  <span className="text-sm text-gray-900">{spicemood.moodSpiceBlend?.length || 0} items</span>
+                  <span className="text-sm text-gray-500">Spice Blend Count</span>
+                  <span className="text-sm text-gray-900">{spicemood.spiceBlend?.length || 0} items</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-500">Intensity</span>

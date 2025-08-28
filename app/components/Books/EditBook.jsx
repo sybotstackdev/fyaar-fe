@@ -29,7 +29,7 @@ const EditBook = ({ book, optionsData, isLoadingOptions, optionsError, onSuccess
             plot: book.plots?.[0]?._id || '',
             narrative: book.narrative?.[0]?._id || '',
             ending: book.endings?.[0]?._id || '',
-            spiceMood: book.spiceMoods?.[0]?._id || '',
+            spiceLevel: book.spiceLevels?.[0]?._id || '',
             location: book.locations?.[0]?._id || '',
         },
         mode: 'onBlur',
@@ -85,7 +85,7 @@ const EditBook = ({ book, optionsData, isLoadingOptions, optionsError, onSuccess
                 plots: data.plot ? [data.plot] : [],
                 narrative: data.narrative ? [data.narrative] : [],
                 endings: data.ending ? [data.ending] : [],
-                spiceMoods: data.spiceMood ? [data.spiceMood] : [],
+                spiceLevels: data.spiceLevel ? [data.spiceLevel] : [],
                 locations: data.location ? [data.location] : [],
             };
             const response = await updateBook(book._id, payload);
@@ -150,8 +150,8 @@ const EditBook = ({ book, optionsData, isLoadingOptions, optionsError, onSuccess
             <Controller name="ending" control={control} render={({ field }) => (
                 <Select label="Ending" placeholder="Select an ending..." options={optionsData.endings.map(e => ({ value: e._id, label: e.optionLabel }))} error={errors.ending?.message} isClearable {...field} />
             )} />
-            <Controller name="spiceMood" control={control} render={({ field }) => (
-                <Select label="Spice & Mood" placeholder="Select a spice & mood..." options={optionsData.spiceMoods.map(s => ({ value: s._id, label: s.comboName }))} error={errors.spiceMood?.message} isClearable {...field} />
+            <Controller name="spiceLevel" control={control} render={({ field }) => (
+                <Select label="Spice Level" placeholder="Select a spice level..." options={optionsData.spiceLevels.map(s => ({ value: s._id, label: s.comboName }))} error={errors.spiceLevel?.message} isClearable {...field} />
             )} />
             <Controller name="location" control={control} render={({ field }) => (
                 <Select label="Location" placeholder="Select a location..." options={optionsData.locations.map(l => ({ value: l._id, label: l.name }))} error={errors.location?.message} isClearable {...field} />

@@ -184,9 +184,9 @@ const BookSidebar = ({ book, onUpdate, showToast }) => {
                     </InfoSection>
                 )}
 
-                {book.spiceMoods?.length > 0 && (
-                    <InfoSection title="Spice & Moods" icon={Heart}>
-                        {renderArrayInfo(book.spiceMoods, 'comboName', 'bg-red-100 text-red-800')}
+                {book.spiceLevels?.length > 0 && (
+                    <InfoSection title="Spice Levels" icon={Heart}>
+                        {renderArrayInfo(book.spiceLevels, 'comboName', 'bg-red-100 text-red-800')}
                     </InfoSection>
                 )}
 

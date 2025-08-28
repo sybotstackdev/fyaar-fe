@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import Input from '../ui/Input'
 import Button from '../ui/Button'
 import Select from '../ui/Select'
+import TextArea from '../ui/TextArea'
 
 
     const NarrativeForm = ({ setShowModal, formData, setFormData, isEdit = false, showToast, getNarrativeData,narrativeId }) => {
@@ -24,9 +25,7 @@ import Select from '../ui/Select'
                 }
                 return ''
             case 'description':
-                if (value && value.length > 200) {
-                    return 'Description must be less than 200 characters'
-                }
+                if (!value) return 'Description is required'
                 return ''
             case 'isActive':
                 if (value === null || value === undefined) {
@@ -107,13 +106,14 @@ import Select from '../ui/Select'
                     required
                 />
 
-                <Input
+                <TextArea
                     label="Description"
                     placeholder="Enter Narrative description "
                     name="description"
                     value={formData.description || ''}
                     onChange={handleChange}
                     error={error.description}
+                    required
                 />
 
                 <Select

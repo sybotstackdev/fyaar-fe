@@ -26,7 +26,7 @@ const UploadBook = () => {
         narratives: [],
         authors: [],
         locations: [],
-        spiceMoods: [],
+        spiceLevels: [],
         endings: [],
         tags: []
     });
@@ -85,7 +85,7 @@ const UploadBook = () => {
                     narratives: results[1].status === 'fulfilled' ? results[1].value.data.results?.map(n => ({ value: n._id, label: n.optionLabel })) || [] : [],
                     authors: results[2].status === 'fulfilled' ? results[2].value.data.results?.map(a => ({ value: a._id, label: a.authorName })) || [] : [],
                     locations: results[3].status === 'fulfilled' ? results[3].value.data.results?.map(l => ({ value: l._id, label: l.name })) || [] : [],
-                    spiceMoods: results[4].status === 'fulfilled' ? results[4].value.data.results?.map(s => ({ value: s._id, label: s.comboName })) || [] : [],
+                    spiceLevels: results[4].status === 'fulfilled' ? results[4].value.data.results?.map(s => ({ value: s._id, label: s.comboName })) || [] : [],
                     endings: results[5].status === 'fulfilled' ? results[5].value.data.results?.map(e => ({ value: e._id, label: e.optionLabel })) || [] : [],
                     tags: results[6].status === 'fulfilled' ? results[6].value.data.results?.map(t => ({ value: t._id, label: t.name })) || [] : [],
                 }));
@@ -120,7 +120,7 @@ const UploadBook = () => {
 
     const handleNext = async (e) => {
         e.preventDefault();
-        const step1Fields = ['genre', 'plot', 'narrative', 'author', 'location', 'spiceMood', 'ending', 'tags'];
+        const step1Fields = ['genre', 'plot', 'narrative', 'author', 'location', 'spiceLevel', 'ending', 'tags'];
         const isValid = await trigger(step1Fields);
         if (isValid) {
             clearErrors(['title', 'description', 'bookCover', 'chapters']);
@@ -146,7 +146,7 @@ const UploadBook = () => {
                 plots: data.plot ? [data.plot] : [],
                 narrative: data.narrative ? [data.narrative] : [],
                 endings: data.ending ? [data.ending] : [],
-                spiceMoods: data.spiceMood ? [data.spiceMood] : [],
+                spiceLevels: data.spiceLevel ? [data.spiceLevel] : [],
                 locations: data.location ? [data.location] : [],
                 // status: 'published',
                 chapters: data.chapters.map(ch => ({

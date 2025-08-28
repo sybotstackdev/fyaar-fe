@@ -5,6 +5,7 @@ import Input from '../ui/Input'
 import Button from '../ui/Button'
 import Select from '../ui/Select'
 import MultiSelect from '../ui/MultiSelect'
+import TextArea from '../ui/TextArea'
 
 
 const SpiceMoodForm = ({ setShowModal, formData, setFormData, isEdit = false, showToast, getSpicemoodsData, spicemoodId }) => {
@@ -25,9 +26,7 @@ const SpiceMoodForm = ({ setShowModal, formData, setFormData, isEdit = false, sh
                 }
                 return ''
             case 'description':
-                if (value && value.length > 200) {
-                    return 'Description must be less than 200 characters'
-                }
+                if (!value) return 'Description is required'
                 return ''
             case 'isActive':
                 if (value === null || value === undefined) {
@@ -138,10 +137,10 @@ const SpiceMoodForm = ({ setShowModal, formData, setFormData, isEdit = false, sh
                     error={error?.comboName}
                     required
                 />
-
-                <Input
+                <TextArea
                     label="Description"
                     placeholder="Enter Description "
+                    required
                     name="description"
                     value={formData.description || ''}
                     onChange={handleChange}
@@ -149,14 +148,14 @@ const SpiceMoodForm = ({ setShowModal, formData, setFormData, isEdit = false, sh
                 />
                 <MultiSelect
                     options={allMoodSpiceBlendOptions}
-                    value={formData?.moodSpiceBlend}
+                    value={formData?.spiceBlend}
                     onChange={(e) => handleChange(e)}
-                    label="Mood Spice Blend"
-                    placeholder="Choose mood spice blend..."
-                    name='moodSpiceBlend'
+                    label="Spice Blend"
+                    placeholder="Choose spice blend..."
+                    name='spiceBlend'
                 />
                 <Select
-                    label="Status"
+                    label="Intensity"
                     value={formData?.intensity}
                     name="intensity"
                     options={[
@@ -167,13 +166,14 @@ const SpiceMoodForm = ({ setShowModal, formData, setFormData, isEdit = false, sh
                         { value: 'Very High', label: 'Very High' },
 
                     ]}
-                    
+
                     onChange={(e) => handleChange(e)}
                     placeholder="Select intensity"
                     required
                 />
                 <Select
                     label="Status"
+                    error={error.isActive}
                     value={formData?.isActive ? "active" : "inactive"}
                     name="isActive"
                     options={[
@@ -200,7 +200,7 @@ const SpiceMoodForm = ({ setShowModal, formData, setFormData, isEdit = false, sh
                     disabled={Object.values(error).some(err => err !== '')}
                     className="px-6 py-2"
                 >
-                    {buttonLoading ? "Loading..." : isEdit ? "Update SpiceMood" : "Create SpiceMood"}
+                    {buttonLoading ? "Loading..." : isEdit ? "Update Spice" : "Create Spice"}
                 </Button>
             </div>
         </div>

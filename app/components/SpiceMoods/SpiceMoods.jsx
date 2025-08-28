@@ -42,7 +42,7 @@ const SpiceMood = () => {
       comboName: '',
       description: '',
       isActive: false,
-      moodSpiceBlend: [],
+      spiceBlend: [],
       intensity: ""
     }
   )
@@ -116,7 +116,7 @@ const SpiceMood = () => {
       isActive: spicemood.isActive,
       comboName: spicemood.comboName,
       description: spicemood.description,
-      moodSpiceBlend: spicemood.moodSpiceBlend,
+      spiceBlend: spicemood.spiceBlend,
       intensity: spicemood.intensity
     })
     setSpicemoodId(spicemood.id)
@@ -164,7 +164,7 @@ const SpiceMood = () => {
       comboName: '',
       description: '',
       isActive: false,
-      moodSpiceBlend: [],
+      spiceBlend: [],
       intensity: ""
     })
     setIsEdit(false)
@@ -191,8 +191,8 @@ const SpiceMood = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Spicemoods Management</h1>
-          <p className="text-gray-600 mt-1">Manage and organize your content spicemoods</p>
+          <h1 className="text-2xl font-bold text-gray-900">Spice Levels Management</h1>
+          <p className="text-gray-600 mt-1">Manage and organize your content spice levels</p>
         </div>
         <button
           onClick={() => handleAddNew()}
@@ -201,7 +201,7 @@ const SpiceMood = () => {
         >
           <>
             <Plus className="w-4 h-4 mr-2" />
-            Add SpiceMood
+            Add Spice Level
           </>
         </button>
       </div>
@@ -212,7 +212,7 @@ const SpiceMood = () => {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
           <Input
             type="text"
-            placeholder="Search spicemoods by title or description..."
+            placeholder="Search spice by title or description..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-10 pr-4"
@@ -243,7 +243,7 @@ const SpiceMood = () => {
               </svg>
             </div>
             <div className="ml-3">
-              <h3 className="text-sm font-medium text-red-800">Error loading spicemoods</h3>
+              <h3 className="text-sm font-medium text-red-800">Error loading spice levels</h3>
               <p className="text-sm text-red-700 mt-1">{error}</p>
             </div>
             <div className="ml-auto pl-3">
@@ -262,7 +262,7 @@ const SpiceMood = () => {
       {loading && (
         <div className="flex items-center justify-center py-12">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
-          <span className="ml-3 text-gray-600">Loading spicemoods...</span>
+          <span className="ml-3 text-gray-600">Loading spice levels...</span>
         </div>
       )}
 
@@ -298,11 +298,11 @@ const SpiceMood = () => {
                 </TableHeaderCell>
                 <TableHeaderCell
                   sortable
-                  onSort={() => handleSort('moodSpiceBlend')}
-                  sortDirection={getSortDirection('moodSpiceBlend')}
+                  onSort={() => handleSort('spiceBlend')}
+                  sortDirection={getSortDirection('spiceBlend')}
                   className="w-2/5 min-w-[300px]"
                 >
-                  Mood Spice Blend
+                  Spice Blend
                 </TableHeaderCell>
                 <TableHeaderCell
                   sortable
@@ -325,10 +325,10 @@ const SpiceMood = () => {
             </TableHeader>
             <TableBody>
               {spicemoods.map((spicemood) => (
-                <TableRow 
-                  key={spicemood.id} 
-                  hover 
-                  className='cursor-pointer' 
+                <TableRow
+                  key={spicemood.id}
+                  hover
+                  className='cursor-pointer'
                   onClick={() => handleRowClick(spicemood)}
                 >
                   <TableCell className="w-1/4 min-w-[200px]" >
@@ -348,8 +348,8 @@ const SpiceMood = () => {
                     </span>
                   </TableCell>
                   <TableCell className="w-2/5 min-w-[300px]">
-                    <span className="text-gray-600 truncate block" title={spicemood.moodSpiceBlend}>
-                      {spicemood.moodSpiceBlend.map((spice) => spice).join(', ')}
+                    <span className="text-gray-600 truncate block" title={spicemood.spiceBlend}>
+                      {spicemood.spiceBlend.map((spice) => spice).join(', ')}
                     </span>
                   </TableCell>
                   <TableCell className="w-1/6 min-w-[100px]">
@@ -364,7 +364,7 @@ const SpiceMood = () => {
                     </span>
                   </TableCell>
                   <TableCell align="center" className="w-1/6 min-w-[120px]">
-                    <div 
+                    <div
                       className="flex items-center justify-center space-x-2"
                       onClick={(e) => e.stopPropagation()} // Prevent row click for action buttons
                     >
@@ -372,7 +372,7 @@ const SpiceMood = () => {
                         icon={<Edit className="w-4 h-4" />}
                         onClick={(e) => handleActionClick(e, () => handleEdit(spicemood))}
                         variant="primary"
-                        title="Edit spicemood"
+                        title="Edit spice"
                         className='cursor-pointer'
                         disabled={buttonLoading}
                       />
@@ -380,7 +380,7 @@ const SpiceMood = () => {
                         icon={<Trash2 className="w-4 h-4" />}
                         onClick={(e) => handleActionClick(e, () => handleDeleteClick(spicemood))}
                         variant="danger"
-                        title="Delete spicemood"
+                        title="Delete spice"
                         className='cursor-pointer'
                         disabled={buttonLoading}
                       />
@@ -399,20 +399,20 @@ const SpiceMood = () => {
           <div className="text-gray-400 mb-4">
             <Search className="w-12 h-12 mx-auto" />
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No spicemoods found</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">No spice levels found</h3>
           <p className="text-gray-600">
-            {searchTerm ? 'Try adjusting your search terms.' : 'Get started by adding your first spicemood.'}
+            {searchTerm ? 'Try adjusting your search terms.' : 'Get started by adding your first spice level.'}
           </p>
         </div>
       )}
 
       {/* Pagination */}
       {!loading && spicemoods.length > 0 && (
-      <Pagination pagination={pagination} getData={getSpicemoodsData} debouncedSearchTerm={debouncedSearchTerm} name="spicemoods" />
+        <Pagination pagination={pagination} getData={getSpicemoodsData} debouncedSearchTerm={debouncedSearchTerm} name="spice levels" />
       )}
-      
+
       {showModal && (
-        <SideModal setShow={() => setShowModal(false)} title={isEdit ? "Edit SpiceMood" : "Add SpiceMood"}>
+        <SideModal setShow={() => setShowModal(false)} title={isEdit ? "Edit Spice Level" : "Add Spice Level"}>
           <SpiceMoodsForm
             setShowModal={setShowModal}
             formData={formData}
@@ -446,7 +446,7 @@ const SpiceMood = () => {
                   </svg>
                 </div>
                 <div className="ml-3">
-                  <h3 className="text-lg font-medium text-gray-900">Delete SpiceMood</h3>
+                  <h3 className="text-lg font-medium text-gray-900">Delete Spice</h3>
                 </div>
               </div>
               <div className="mb-6">

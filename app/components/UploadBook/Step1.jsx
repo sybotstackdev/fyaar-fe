@@ -62,11 +62,11 @@ const Step1 = ({ form, optionsData, isLoading }) => {
                 />
             )}
             />
-            <Controller name="spiceMood" id="spiceMood" control={control} render={({ field }) => (
+            <Controller name="spiceLevel" id="spiceLevel" control={control} render={({ field }) => (
                 <Select
-                    label="Spice & Mood"
-                    options={optionsData.spiceMoods}
-                    error={errors.spiceMood?.message}
+                    label="Spice Level"
+                    options={optionsData.spiceLevels}
+                    error={errors.spiceLevel?.message}
                     {...field}
                 />
             )}

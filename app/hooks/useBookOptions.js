@@ -47,7 +47,7 @@ export const useBookOptions = () => {
                 locations: results[2].value.data.results || [],
                 endings: results[3].value.data.results || [],
                 narratives: results[4].value.data.results || [],
-                spiceMoods: results[5].value.data.results || [],
+                spiceLevels: results[5].value.data.results || [],
                 tags: results[6].value.data.results || [],
             };
             setOptionsData(data);

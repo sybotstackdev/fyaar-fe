@@ -262,7 +262,13 @@ const Plot = () => {
                                 >
                                     Plot
                                 </TableHeaderCell>
-
+                                <TableHeaderCell
+                                    onSort={() => handleSort('genre')}
+                                    sortDirection={getSortDirection('genre')}
+                                    className="w-1/6 min-w-[120px]"
+                                >
+                                    Genre
+                                </TableHeaderCell>
                                 <TableHeaderCell
 
                                     onSort={() => handleSort('createdAt')}
@@ -290,6 +296,11 @@ const Plot = () => {
                                     <TableCell className="w-2/5 min-w-[100px]">
                                         <span className="text-gray-600 truncate block" title={plot.description || "No description"}>
                                             {plot.description || "No description"}
+                                        </span>
+                                    </TableCell>
+                                    <TableCell className="w-1/6 min-w-[120px]" title={plot.genre?.title || "N/A"}>
+                                        <span className="text-sm text-gray-600">
+                                            {plot.genre?.title || "N/A"}
                                         </span>
                                     </TableCell>
                                     <TableCell className="w-1/6 min-w-[120px]">
@@ -342,7 +353,7 @@ const Plot = () => {
 
             {/* Pagination */}
             {!loading && plots.length > 0 && (
-            <Pagination pagination={pagination} getData={getPlotData} debouncedSearchTerm={debouncedSearchTerm} name="plots" />
+                <Pagination pagination={pagination} getData={getPlotData} debouncedSearchTerm={debouncedSearchTerm} name="plots" />
             )}
 
             {showModal && (
