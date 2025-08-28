@@ -182,7 +182,7 @@ const Page = () => {
                     </h3>
                     <div className="bg-gray-50 rounded-lg p-4">
                       {narrative.description ? (
-                        <p className="text-gray-700 leading-relaxed text-xs">{narrative.description}</p>
+                        <p className="text-gray-700 leading-relaxed text-xs break-words">{narrative.description}</p>
                       ) : (
                         <p className="text-gray-500 italic text-xs">No description provided</p>
                       )}
