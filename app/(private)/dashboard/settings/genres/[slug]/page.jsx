@@ -7,6 +7,9 @@ import Button from '../../../../../components/ui/Button'
 import SideModal from '../../../../../components/ui/SideModal'
 import GenresForm from '../../../../../components/Genres/GenresForm'
 import Toast from '../../../../../components/ui/Toast'
+import GenreVariant from '@/app/components/Genres/GenreVariant'
+import TopHeadingComp from '@/app/components/Common/TopHeadingComp'
+import QuickAction from '@/app/components/Common/QuickAction'
 
 const Page = () => {
   const params = useParams()
@@ -15,7 +18,7 @@ const Page = () => {
   const [showEditModal, setShowEditModal] = useState(false)
   const [formData, setFormData] = useState({})
   const [toast, setToast] = useState(null)
-
+  const [variants, setVariants] = useState([])
   const { loading, buttonLoading, error, getGenreById, updateGenre } = useGenresApi()
 
   const fetchGenre = async () => {
@@ -56,9 +59,32 @@ const Page = () => {
     fetchGenre() // Refresh the data
   }
 
-  const getStatusVariant = (status) => {
-    return status ? 'success' : 'default'
-  }
+  const handleVariantSuccess = (variantData) => {
+    setGenre(prevGenre => {
+      const variantExists = prevGenre.variants.some(v => v._id === variantData._id);
+
+      if (variantExists) {
+        return {
+          ...prevGenre,
+          variants: prevGenre.variants.map(v =>
+            v._id === variantData._id ? variantData : v
+          )
+        };
+      } else {
+        return {
+          ...prevGenre,
+          variants: [...prevGenre.variants, variantData]
+        };
+      }
+    });
+  };
+
+  const handleVariantDeleteSuccess = (variantId) => {
+    setGenre(prevGenre => ({
+      ...prevGenre,
+      variants: prevGenre.variants.filter(variant => variant._id !== variantId)
+    }))
+  };
 
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -122,35 +148,16 @@ const Page = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="flex items-center justify-between py-6">
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => router.back()}
-                className="p-2 text-gray-400 hover:text-gray-600 transition-colors duration-200"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Genre Details</h1>
-                <p className="text-gray-600">View and manage genre information</p>
-              </div>
-            </div>
-            {/* <Button onClick={handleEdit} className='flex items-center' disabled={buttonLoading}>
-              <Edit className="w-4 h-4 mr-2" />
-              Edit Genre
-            </Button> */}
-          </div>
-        </div>
-      </div>
+      <TopHeadingComp
+        title={'Genre Details'}
+        description={'View and manage genre information'}
+      />
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto  py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Info Card */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 space-y-6">
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
               <div className="p-6">
                 <div className="flex items-start justify-between mb-6">
@@ -208,33 +215,29 @@ const Page = () => {
                 </div>
               </div>
             </div>
+            <GenreVariant
+              genreId={genre._id}
+              variants={genre?.variants}
+              loading={loading}
+              error={error}
+              onSuccess={handleVariantSuccess}
+              showToast={showToast}
+              onDeleteSuccess={handleVariantDeleteSuccess}
+              buttonLoading={buttonLoading}
+            />
           </div>
 
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Quick Actions */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h3 className="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
-              <div className="space-y-3">
-                <Button
-                  onClick={handleEdit}
-                  variant="primary"
-                  className="w-full flex items-center justify-center"
-                  disabled={buttonLoading}
-                >
-                  <Edit className="w-4 h-4 mr-2" />
-                  Edit Genre
-                </Button>
-                <Button
-                  onClick={() => router.push('/dashboard/settings/genres')}
-                  variant="outline"
-                  className="w-full flex items-center justify-center"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to List
-                </Button>
-              </div>
-            </div>
+            <QuickAction
+              handleEdit={handleEdit}
+              backUrl={'/dashboard/settings/genres'}
+              backText={'Back to Genres'}
+              buttonText={'Edit Genre'}
+              buttonIcon={<Edit className="w-4 h-4 mr-2" />}
+              backIcon={<ArrowLeft className="w-4 h-4 mr-2" />}
+            />
 
             {/* Genre Stats */}
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">

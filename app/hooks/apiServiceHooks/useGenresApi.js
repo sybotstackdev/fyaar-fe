@@ -47,6 +47,36 @@ export const useGenresApi = () => {
         }
     }, [apiCall])
 
+    const createGenreVariant = useCallback(async (genreId, data) => {
+        setButtonLoading(true)
+        try {
+            const result = await apiCall(genresService.createGenreVariant, genreId, data)
+            return result
+        } finally {
+            setButtonLoading(false)
+        }
+    }, [apiCall])
+
+    const updateGenreVariant = useCallback(async (genreId, variantId, data) => {
+        setButtonLoading(true)
+        try {
+            const result = await apiCall(genresService.updateGenreVariant, genreId, variantId, data)
+            return result
+        } finally {
+            setButtonLoading(false)
+        }
+    }, [apiCall])
+
+    const deleteGenreVariant = useCallback(async (genreId, variantId) => {
+        setButtonLoading(true)
+        try {
+            const result = await apiCall(genresService.deleteGenreVariant, genreId, variantId)
+            return result
+        } finally {
+            setButtonLoading(false)
+        }
+    }, [apiCall])
+
     return {
         loading,           // For page loading
         buttonLoading,     // For button loading
@@ -56,5 +86,8 @@ export const useGenresApi = () => {
         createGenre,
         updateGenre,
         deleteGenre,
+        createGenreVariant,
+        updateGenreVariant,
+        deleteGenreVariant
     }
 } 
