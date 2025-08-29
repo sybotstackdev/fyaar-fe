@@ -17,11 +17,8 @@ const InstructionForm = ({ setShowModal, formData, setFormData, isEdit = false, 
                 if (!value || value.trim() === '') {
                     return 'Instruction Name is required'
                 }
-                if (value.length < 3) {
-                    return 'Instruction Name must be at least 3 characters'
-                }
-                if (value.length > 50) {
-                    return 'Instruction Name must be less than 50 characters'
+                if (value.length < 2) {
+                    return 'Instruction Name must be at least 2 characters'
                 }
                 return ''
             case 'instruction':

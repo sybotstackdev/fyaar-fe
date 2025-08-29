@@ -35,8 +35,7 @@ const AuthorForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
         switch (name) {
             case 'authorName':
                 if (!value || value.trim() === '') return 'Author Name is required'
-                if (value.length < 3) return 'Author Name must be at least 3 characters'
-                if (value.length > 50) return 'Author Name must be less than 50 characters'
+                if (value.length < 2) return 'Author Name must be at least 2 characters'
                 return ''
             case 'writingStyle':
                 if (!value || value.trim() === '') return 'Writing Style is required'

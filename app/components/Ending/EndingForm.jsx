@@ -16,16 +16,13 @@ const EndingForm = ({ setShowModal, formData, setFormData, isEdit = false, showT
                 if (!value || value.trim() === '') {
                     return 'Title is required'
                 }
-                if (value.length < 3) {
-                    return 'Title must be at least 3 characters'
-                }
-                if (value.length > 50) {
-                    return 'Title must be less than 50 characters'
+                if (value.length < 2) {
+                    return 'Title must be at least 2 characters'
                 }
                 return ''
             case 'description':
-                if (value && value.length > 200) {
-                    return 'Description must be less than 200 characters'
+                if (value && value.length < 2) {
+                    return 'Description must be at least 2 characters'
                 }
                 return ''
             case 'isActive':

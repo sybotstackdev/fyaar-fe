@@ -403,11 +403,8 @@ const LocationsForm = ({
         if (!value || value.trim() === '') {
           return 'Description is required'
         }
-        if (value.length < 10) {
-          return 'Description must be at least 10 characters'
-        }
-        if (value.length > 500) {
-          return 'Description must be less than 500 characters'
+        if (value.length < 2) {
+          return 'Description must be at least 2 characters'
         }
         return ''
       case 'country':

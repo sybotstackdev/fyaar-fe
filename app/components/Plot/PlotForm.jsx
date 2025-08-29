@@ -47,11 +47,8 @@ const PlotForm = ({ setShowModal, formData, setFormData, isEdit = false, showToa
                 if (!value || value.trim() === '') {
                     return 'Plot Title is required'
                 }
-                if (value.length < 3) {
-                    return 'Plot Title must be at least 3 characters'
-                }
-                if (value.length > 50) {
-                    return 'Plot Title must be less than 50 characters'
+                if (value.length < 2) {
+                    return 'Plot Title must be at least 2 characters'
                 }
                 return ''
             case 'description':

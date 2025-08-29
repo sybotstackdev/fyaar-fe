@@ -16,11 +16,8 @@ const TagForm = ({ setShowModal, formData, setFormData, isEdit = false, showToas
                 if (!value || value.trim() === '') {
                     return 'Name is required'
                 }
-                if (value.length < 3) {
-                    return 'Name must be at least 3 characters'
-                }
-                if (value.length > 50) {
-                    return 'Name must be less than 50 characters'
+                if (value.length < 2) {
+                    return 'Name must be at least 2 characters'
                 }
                 return ''
             case 'isActive':

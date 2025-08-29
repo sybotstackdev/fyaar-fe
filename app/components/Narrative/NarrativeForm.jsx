@@ -17,11 +17,8 @@ import TextArea from '../ui/TextArea'
                 if (!value || value.trim() === '') {
                     return 'Title is required'
                 }
-                if (value.length < 3) {
-                    return 'Title must be at least 3 characters'
-                }
-                if (value.length > 50) {
-                    return 'Title must be less than 50 characters'
+                if (value.length < 2) {
+                    return 'Title must be at least 2 characters'
                 }
                 return ''
             case 'description':
