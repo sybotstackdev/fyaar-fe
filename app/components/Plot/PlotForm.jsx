@@ -8,7 +8,7 @@ import Select from '../ui/Select'
 import TextArea from '../ui/TextArea'
 
 
-const PlotForm = ({ setShowModal, formData, setFormData, isEdit = false, showToast, getPlotData,plotId }) => {
+const PlotForm = ({ setShowModal, formData, setFormData, isEdit = false, showToast, getPlotData, plotId }) => {
 
     const { createPlot, buttonLoading, updatePlot } = usePlotApi()
     const { getAllGenres } = useGenresApi()
@@ -21,7 +21,8 @@ const PlotForm = ({ setShowModal, formData, setFormData, isEdit = false, showToa
         const fetchGenres = async () => {
             setGenresLoading(true)
             try {
-                const response = await getAllGenres()
+                const param = { limit: 100, isActive: true }
+                const response = await getAllGenres(param)
                 if (response?.success && response?.data?.results) {
                     // Transform genres data to Select component format
                     const genresOptions = response.data.results.map(genre => ({
@@ -77,7 +78,7 @@ const PlotForm = ({ setShowModal, formData, setFormData, isEdit = false, showToa
         const fieldError = validateField(name, value)
         setError(prev => ({ ...prev, [name]: fieldError }))
     }
-    
+
     const validateForm = () => {
         const errors = {}
         errors.title = validateField('title', formData.title)
@@ -107,13 +108,13 @@ const PlotForm = ({ setShowModal, formData, setFormData, isEdit = false, showToa
                     showToast(response?.message, 'error')
                 }
 
-                         } else {
-                 showToast(isEdit ? 'Plot updated successfully!' : 'Plot created successfully!', 'success')
-                 setError({})
-                 setFormData({})
-                 setShowModal(false)
-                 getPlotData(1, '') // Reset to first page after create/update
-             }
+            } else {
+                showToast(isEdit ? 'Plot updated successfully!' : 'Plot created successfully!', 'success')
+                setError({})
+                setFormData({})
+                setShowModal(false)
+                getPlotData(1, '') // Reset to first page after create/update
+            }
         } catch (error) {
             showToast(error?.message || 'An error occurred', 'error')
         } finally {
@@ -134,17 +135,17 @@ const PlotForm = ({ setShowModal, formData, setFormData, isEdit = false, showToa
                     required
                 />
 
-                <TextArea 
-                label="Plot Description"
-                placeholder="Enter Plot Description"
-                name="description"
-                value={formData.description || ''}
-                onChange={handleChange}
-                error={error.description}
-                required
+                <TextArea
+                    label="Plot Description"
+                    placeholder="Enter Plot Description"
+                    name="description"
+                    value={formData.description || ''}
+                    onChange={handleChange}
+                    error={error.description}
+                    required
                 />
 
-                <Select 
+                <Select
                     label="Genres"
                     placeholder={genresLoading ? "Loading genres..." : "Select Genres"}
                     name="genre"
@@ -170,7 +171,7 @@ const PlotForm = ({ setShowModal, formData, setFormData, isEdit = false, showToa
                     disabled={Object.values(error).some(err => err !== '')}
                     className="px-6 py-2"
                 >
-                        {buttonLoading ? "Loading..." : isEdit ? "Update Plot" : "Create Plot"}
+                    {buttonLoading ? "Loading..." : isEdit ? "Update Plot" : "Create Plot"}
                 </Button>
             </div>
         </div>

@@ -35,17 +35,17 @@ const Author = () => {
     const [authorId, setAuthorId] = useState(null)
     const { loading, buttonLoading, error, getAllAuthors, createAuthor, deleteAuthor } = useAuthorsApi()
 
+    const initialFormData = {
+        authorName: '',
+        writingStyle: '',
+        designStyle: '',
+        genre: ''
+    };
+
     // Debounce search term to avoid excessive API calls
     const debouncedSearchTerm = useDebounce(searchTerm, 500)
     const [isSearching, setIsSearching] = useState(false)
-    const [formData, setFormData] = useState(
-        {
-            authorName: '',
-            penName: '',
-            writingStyle: '',
-            designStyle:''
-        }
-    )
+    const [formData, setFormData] = useState(initialFormData);
     const [isEdit, setIsEdit] = useState(false)
     const [authors, setAuthors] = useState([])
     const [pagination, setPagination] = useState({
@@ -109,16 +109,35 @@ const Author = () => {
         setToast({ message, type })
     }
 
+    const handleSuccess = (authorData) => {
+        if (isEdit) {
+            setAuthors(prev => prev.map(a => (a.id === authorData.id ? authorData : a)));
+            showToast('Author updated successfully!', 'success');
+        } else {
+            // Prepend new author and remove last item if page is full
+            setAuthors(prev => {
+                const newList = [authorData, ...prev];
+                if (newList.length > pagination.limit) {
+                    newList.pop();
+                }
+                return newList;
+            });
+            setPagination(prev => ({ ...prev, total: prev.total + 1 }));
+            showToast('Author created successfully!', 'success');
+        }
+        setShowModal(false);
+    };
+
     const handleEdit = async (author) => {
         setIsEdit(true)
-        setShowModal(true)
         setFormData({
             authorName: author.authorName,
-            penName: author.penName,
             writingStyle: author.writingStyle,
             designStyle: author.designStyle ?? '',
+            genre: author.genre?._id || ''
         })
         setAuthorId(author.id)
+        setShowModal(true)
     }
 
     const handleDeleteClick = (author) => {
@@ -133,7 +152,11 @@ const Author = () => {
                 showToast(response?.message, 'error')
             } else {
                 showToast('Author deleted successfully', 'success')
-                getAuthorsData(1, debouncedSearchTerm)
+                // Update state locally instead of refetching
+                setAuthors(prev => prev.filter(a => a.id !== authorToDelete.id));
+                setPagination(prev => ({ ...prev, total: prev.total - 1 }));
+                // Note: If a page becomes empty after deletion, a refetch might be needed for best UX.
+                // This implementation prioritizes avoiding the refetch as requested.
             }
         } catch (error) {
             console.error('Error deleting author:', error)
@@ -161,6 +184,7 @@ const Author = () => {
 
     const handleAddNew = () => {
         setIsEdit(false)
+        setFormData(initialFormData); // Reset the form data
         setShowModal(true)
     }
     return (
@@ -250,7 +274,7 @@ const Author = () => {
                         <TableHeader>
                             <TableHeaderRow >
                                 <TableHeaderCell
-                                    
+
                                     onSort={() => handleSort('authorName')}
                                     sortDirection={getSortDirection('authorName')}
                                     className="w-1/4 min-w-[100px]"
@@ -258,31 +282,31 @@ const Author = () => {
                                     Author Name
                                 </TableHeaderCell>
                                 <TableHeaderCell
-                                    
+
                                     onSort={() => handleSort('writingStyle')}
                                     sortDirection={getSortDirection('writingStyle')}
                                     className="w-2/5 min-w-[100px]"
                                 >
-                                      Writing Style
+                                    Writing Style
                                 </TableHeaderCell>
                                 <TableHeaderCell
-                                    
+
                                     onSort={() => handleSort('designStyle')}
                                     sortDirection={getSortDirection('designStyle')}
                                     className="w-2/5 min-w-[100px]"
                                 >
-                                      Design Style
+                                    Design Style
                                 </TableHeaderCell>
                                 <TableHeaderCell
-                                    
-                                    onSort={() => handleSort('penName')}
-                                    sortDirection={getSortDirection('penName')}
-                                    className="w-1/6 min-w-[200px]"
+
+                                    onSort={() => handleSort('genre')}
+                                    sortDirection={getSortDirection('genre')}
+                                    className="w-2/5 min-w-[100px]"
                                 >
-                                    Pen Name
+                                    Genre
                                 </TableHeaderCell>
                                 <TableHeaderCell
-                                    
+
                                     onSort={() => handleSort('isActive')}
                                     sortDirection={getSortDirection('isActive')}
                                     className="w-1/6 "
@@ -290,7 +314,7 @@ const Author = () => {
                                     Status
                                 </TableHeaderCell>
                                 <TableHeaderCell
-                                    
+
                                     onSort={() => handleSort('createdAt')}
                                     sortDirection={getSortDirection('createdAt')}
                                     className="w-1/6 min-w-[120px]"
@@ -314,19 +338,19 @@ const Author = () => {
                                         </div>
                                     </TableCell>
                                     <TableCell className="w-2/5 min-w-[100px]">
-                                    <span className="text-gray-600 truncate block" title={author.writingStyle || "No writingStyle"}>
+                                        <span className="text-gray-600 truncate block" title={author.writingStyle || "No writingStyle"}>
                                             {author.writingStyle || "NowritingStyle"}
                                         </span>
                                     </TableCell>
                                     <TableCell className="w-2/5 min-w-[100px]">
-                                    <span className="text-gray-600 truncate block" title={author.designStyle || "No design style"}>
+                                        <span className="text-gray-600 truncate block" title={author.designStyle || "No design style"}>
                                             {author.designStyle || "no design style"}
                                         </span>
                                     </TableCell>
-                                    <TableCell className="w-2/3 min-w-[200px]"> <span className="text-gray-600 truncate block" title={author.penName || "No pen name"}>
-                                            {author.penName || "No pen name"}
+                                    <TableCell className="w-2/5 min-w-[100px]">
+                                        <span className="text-gray-600 truncate block" title={author.genre?.title || "N/A"}>
+                                            {author.genre?.title || "N/A"}
                                         </span>
-                                      
                                     </TableCell>
                                     <TableCell className="w-1/6 min-w-[100px]">
                                         <StatusBadge
@@ -384,18 +408,18 @@ const Author = () => {
 
             {/* Pagination */}
             {!loading && authors.length > 0 && (
-               <Pagination pagination={pagination} getData={getAuthorsData} debouncedSearchTerm={debouncedSearchTerm} name="authors" />
-          
+                <Pagination pagination={pagination} getData={getAuthorsData} debouncedSearchTerm={debouncedSearchTerm} name="authors" />
+
             )}
 
-              {showModal && (
+            {showModal && (
                 <SideModal setShow={() => setShowModal(false)} title={isEdit ? "Edit Author" : "Add Author"}>
                     <AuthorForm
                         setShowModal={setShowModal}
                         formData={formData}
                         setFormData={setFormData}
                         isEdit={isEdit}
-                        getAuthorData={getAuthorsData}
+                        onSuccess={handleSuccess}
                         showToast={showToast}
                         authorId={authorId}
                     />
