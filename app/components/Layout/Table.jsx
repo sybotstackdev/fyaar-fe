@@ -160,6 +160,8 @@ const BookStatusBadge = ({
     draft: "bg-yellow-100 text-yellow-800",
     published: "bg-green-100 text-green-800",
     unpublished: "bg-red-100 text-red-800",
+    generating: "bg-blue-100 text-blue-800",
+    pending_review: "bg-purple-100 text-purple-800",
     default: "bg-gray-100 text-gray-800"
   }
 
@@ -169,6 +171,26 @@ const BookStatusBadge = ({
     </span>
   )
 };
+
+const BatchStatusBadge = ({
+  status = `draft`,
+  className = ``
+}) => {
+  const variants = {
+    pending: "bg-yellow-100 text-yellow-800",
+    processing: "bg-blue-100 text-blue-800",
+    completed: "bg-green-100 text-green-800",
+    failed: "bg-red-100 text-red-800",
+    generating: "bg-blue-100 text-blue-800",
+    pending_review: "bg-purple-100 text-purple-800",
+    default: "bg-gray-100 text-gray-800"
+  }
+  return (
+    <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${variants[status]} ${className}`}>
+      {status}
+    </span>
+  )
+}
 
 // Avatar Component
 const Avatar = ({
@@ -229,6 +251,7 @@ export {
   TableCell,
   StatusBadge,
   BookStatusBadge,
+  BatchStatusBadge,
   Avatar,
   ActionButton
 } 

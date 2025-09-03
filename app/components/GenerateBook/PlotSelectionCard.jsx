@@ -1,8 +1,8 @@
 'use client'
 import React, { useState, useMemo, useEffect } from 'react'
 import Input from '../ui/Input'
-import Select from '../ui/Select'
 import SelectableItem from '../SelectableItem/SelectableItem'
+import Skeleton from '../ui/Skeleton';
 
 const PlotSelectionCard = ({
     title,
@@ -14,22 +14,10 @@ const PlotSelectionCard = ({
     onPlotSelectionChange,
     error,
     isLoading,
-    currentModeFromParent,
     isModeControlledByParent
 }) => {
     const [activeGenreId, setActiveGenreId] = useState(null)
     const [searchTerm, setSearchTerm] = useState('')
-    const [selectionMode, setSelectionMode] = useState(currentModeFromParent || 'multi-select')
-
-    useEffect(() => {
-        if (currentModeFromParent && currentModeFromParent !== selectionMode) {
-            setSelectionMode(currentModeFromParent)
-            if (currentModeFromParent === 'random') {
-                setSearchTerm('');
-                setActiveGenreId(null);
-            }
-        }
-    }, [currentModeFromParent])
 
     useEffect(() => {
         if (selectedGenres.length > 0 && !selectedGenres.includes(activeGenreId)) {
@@ -39,37 +27,17 @@ const PlotSelectionCard = ({
         }
     }, [selectedGenres, activeGenreId])
 
-    useEffect(() => {
-        if (selectionMode === 'select-all' && !isModeControlledByParent) {
-            console.log('PlotSelectionCard useEffect for select-all. Current selectedGenres:', selectedGenres, 'Computed allRelevantPlots:', allRelevantPlots);
-            handleSelectAllRelevantPlots();
-        }
-    }, [selectedGenres, selectionMode, isModeControlledByParent, allPlots]);
-
     const handlePlotClick = (plotId) => {
-        let newMode = selectionMode;
-        if (selectionMode === 'random' || (selectionMode === 'select-all' && selectedPlots.includes(plotId))) {
-            newMode = 'multi-select';
-        }
-
         const newSelectedPlots = selectedPlots.includes(plotId)
-            ? selectedPlots.filter(id => id !== plotId)
-            : [...selectedPlots, plotId]
-        
-        setSelectionMode(newMode);
-        onPlotSelectionChange(newSelectedPlots, newMode)
+            ? []
+            : [plotId]
+        onPlotSelectionChange(newSelectedPlots)
     }
 
     const plotsForActiveGenre = useMemo(() => {
         if (!activeGenreId) return []
         return allPlots.filter(plot => plot.genre === activeGenreId)
     }, [activeGenreId, allPlots])
-
-    const allRelevantPlots = useMemo(() => {
-        if (selectedGenres.length === 0) return [];
-        const selectedGenreSet = new Set(selectedGenres);
-        return allPlots.filter(plot => selectedGenreSet.has(plot.genre));
-    }, [allPlots, selectedGenres]);
 
 
     const filteredPlots = useMemo(() => {
@@ -78,36 +46,9 @@ const PlotSelectionCard = ({
         )
     }, [searchTerm, plotsForActiveGenre])
 
-    const handleSelectAllRelevantPlots = () => {
-        const allRelevantPlotIds = allRelevantPlots.map(plot => plot.id)
-        console.log('PlotSelectionCard: handleSelectAllRelevantPlots called. IDs to be sent:', allRelevantPlotIds);
-        onPlotSelectionChange(allRelevantPlotIds, 'select-all')
-    }
-
-    const handleDeselectAllRelevantPlots = () => {
-        const relevantPlotIdsSet = new Set(allRelevantPlots.map(plot => plot.id))
-        const newSelectedPlots = selectedPlots.filter(id => !relevantPlotIdsSet.has(id))
-        onPlotSelectionChange(newSelectedPlots, 'multi-select')
-    }
-    
-    const handleSelectionModeChange = (e) => {
-        const mode = e.target.value
-        setSelectionMode(mode)
-        
-        if (mode === 'select-all') {
-            handleSelectAllRelevantPlots()
-        } else if (mode === 'multi-select') {
-            if (allRelevantPlots.every(p => selectedPlots.includes(p.id))) {
-                handleDeselectAllRelevantPlots()
-            }
-        } else if (mode === 'random') {
-            onPlotSelectionChange([], 'random')
-        }
-    }
-
     return (
-        <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200 h-[500px] max-h-[500px] overflow-y-auto">
-            <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-4 gap-4">
+        <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
+            <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-5 lg:mb-10 gap-4">
                 <div className="w-full md:w-1/2">
                     <div className="flex items-center gap-2">
                         {icon && <div>{icon}</div>}
@@ -115,25 +56,12 @@ const PlotSelectionCard = ({
                     </div>
                 </div>
                 <div className="w-full md:w-1/2 flex flex-col md:flex-row items-center gap-2">
-                    <div className="w-full md:flex-1">
+                    <div className="w-full">
                         <Input
                             type="text"
                             placeholder="Search plots in selected genre..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            size="sm"
-                            disabled={selectionMode === 'random' || isModeControlledByParent}
-                        />
-                    </div>
-                    <div className="w-full md:flex-1">
-                        <Select
-                            options={[
-                                { label: 'Multi Select', value: 'multi-select' },
-                                { label: 'Select All', value: 'select-all' },
-                                { label: 'Random', value: 'random' }
-                            ]}
-                            value={selectionMode}
-                            onChange={handleSelectionModeChange}
                             size="sm"
                             disabled={isModeControlledByParent}
                         />
@@ -141,35 +69,15 @@ const PlotSelectionCard = ({
                 </div>
             </div>
 
-            
-            <div className="flex flex-wrap items-center gap-2 border-b-2 border-gray-100 pb-4 mb-4">
-                {selectedGenres.length === 0 && (
-                    <p className="text-gray-500 text-sm italic">No genres selected. Select a genre to see related plots.</p>
-                )}
-                {selectedGenres.map(genreId => {
-                    const genre = allGenres.find(g => g.id === genreId)
-                    if (!genre) return null
-                    return (
-                        <button
-                            key={genreId}
-                            onClick={() => setActiveGenreId(genreId)}
-                            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors duration-200 ${activeGenreId === genreId
-                                ? 'bg-indigo-600 text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            } ${selectionMode === 'random' || isModeControlledByParent ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            disabled={selectionMode === 'random' || isModeControlledByParent}
-                        >
-                            {genre.name}
-                        </button>
-                    )
-                })}
-            </div>
 
-           
             {isLoading ? (
-                <div className="text-center text-gray-500">Loading plots...</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 max-h-60 pr-2 max-h-[500px] overflow-y-auto">
+                    {[...Array(10)].map((_, i) => (
+                        <Skeleton key={i} className="h-10 w-full" />
+                    ))}
+                </div>
             ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 max-h-60 overflow-y-auto pr-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 max-h-60 pr-2 max-h-[500px] overflow-y-auto pt-[20px]">
                     {filteredPlots.length > 0 ? (
                         filteredPlots.map((plot) => (
                             <SelectableItem
@@ -177,7 +85,7 @@ const PlotSelectionCard = ({
                                 label={plot.name}
                                 isSelected={selectedPlots.includes(plot.id)}
                                 onClick={() => handlePlotClick(plot.id)}
-                                disabled={selectionMode === 'random' || isModeControlledByParent}
+                                disabled={isModeControlledByParent}
                             />
                         ))
                     ) : (
@@ -185,8 +93,8 @@ const PlotSelectionCard = ({
                     )}
                 </div>
             )}
-            
-            {error && selectionMode !== 'random' && !isModeControlledByParent && <p className="mt-2 text-sm text-red-600 text-center font-semibold">{error}</p>}
+
+            {error && !isModeControlledByParent && <p className="mt-2 text-sm text-red-600 text-center font-semibold">{error}</p>}
         </div>
     )
 }

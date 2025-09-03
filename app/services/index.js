@@ -13,3 +13,4 @@ export { visualPromptService} from './visualPromptService'
 export { bookService } from './bookService'
 export { bookChapterService } from './bookChapterService';
 export { categoryService } from './categoryService';
+export { batchService } from './batchService';

@@ -1,5 +1,5 @@
 "use client"
-import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon, BookOpen, UploadCloud, Plus } from 'lucide-react'
+import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon, BookOpen, UploadCloud, Plus, List } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import React, { useState, useEffect } from 'react' // Import useEffect
@@ -124,6 +124,13 @@ const Sidebar = ({ children }) => {
                link: "/dashboard/books/generate",
                roles: ['admin'],
                icon: <UploadCloud className='w-5 h-5' />
+            },
+            {
+               id: 7.4,
+               name: "Batches",
+               link: "/dashboard/books/batch",
+               roles: ['admin'],
+               icon: <List className='w-5 h-5' />
             }
          ]
       },
