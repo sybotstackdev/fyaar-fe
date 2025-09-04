@@ -15,6 +15,7 @@ const SelectionCard = ({
   searchPlaceholder = "Search...",
   showSearch = true,
 }) => {
+  
   const [searchTerm, setSearchTerm] = useState('')
 
   const handleItemClick = (optionId) => {
@@ -69,6 +70,7 @@ const SelectionCard = ({
               <SelectableItem
                 key={option.id}
                 label={option.name}
+                count={option.count}
                 isSelected={selectedOptions.includes(option.id)}
                 onClick={() => handleItemClick(option.id)}
               />

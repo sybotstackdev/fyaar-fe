@@ -21,11 +21,17 @@ export const useBookOptions = () => {
     const { getAllSpicemoods } = useSpicemoodApi();
     const { getAllTags } = useTagsApi();
 
-    const fetchOptions = useCallback(async () => {
+    const fetchOptions = useCallback(async (sortOptions = {}) => {
         setIsLoading(true);
         setError(null);
         try {
             const params = { limit: 100, isActive: true };
+            if (sortOptions.sort) {
+                params.sort = sortOptions.sort;
+            }
+            if (sortOptions.order) {
+                params.order = sortOptions.order;
+            }
             const results = await Promise.allSettled([
                 getAllAuthors(params),
                 getAllGenres(params),

@@ -24,7 +24,7 @@ const useStoryGenerator = (storyOptionsConfig) => {
     const { getAllPlots } = usePlotApi();
 
     useEffect(() => {
-        fetchOptions();
+        fetchOptions({ sort: 'usage_count', order: 'desc' });
     }, [fetchOptions]);
 
     useEffect(() => {
@@ -59,12 +59,13 @@ const useStoryGenerator = (storyOptionsConfig) => {
         }
         setStoryDetails(prev => ({ ...prev, plots: { ...prev.plots, isLoading: true } }));
         try {
-            const response = await getAllPlots({ isActive: true, limit: 100, genre: genreId });
+            const response = await getAllPlots({ isActive: true, limit: 100, genre: genreId, sort: 'usage_count', order: 'desc' });
             if (response?.success && response?.data?.results) {
                 const mappedOptions = response.data.results.map(item => ({
                     id: item._id,
                     name: item.title,
-                    genre: genreId
+                    genre: genreId,
+                    count: item.usage_count || 0
                 }));
                 setStoryDetails(prev => ({ ...prev, plots: { ...prev.plots, options: mappedOptions, isLoading: false } }));
             } else {
@@ -91,7 +92,7 @@ const GenerateBook = () => {
         genres: {
             title: 'Genre',
             icon: <Tag className={iconsDefaultClasses} />,
-            mapResponse: item => ({ id: item._id, name: item.title }),
+            mapResponse: item => ({ id: item._id, name: item.title, count: item.usage_count || 0 }),
         },
         plots: {
             title: 'Plot',
@@ -100,27 +101,27 @@ const GenerateBook = () => {
         narratives: {
             title: 'Narrative',
             icon: <MessageSquare className={iconsDefaultClasses} />,
-            mapResponse: item => ({ id: item._id, name: item.optionLabel }),
+            mapResponse: item => ({ id: item._id, name: item.optionLabel, count: item.usage_count || 0 }),
         },
         authors: {
             title: 'Author',
             icon: <User2 className={iconsDefaultClasses} />,
-            mapResponse: item => ({ id: item._id, name: item.authorName }),
+            mapResponse: item => ({ id: item._id, name: item.authorName, count: item.usage_count || 0 }),
         },
         locations: {
             title: 'Location',
             icon: <MapPin className={iconsDefaultClasses} />,
-            mapResponse: item => ({ id: item._id, name: item.name }),
+            mapResponse: item => ({ id: item._id, name: item.name, count: item.usage_count || 0 }),
         },
         spiceAndMood: {
             title: 'Spice Level',
             icon: <Flame className={iconsDefaultClasses} />,
-            mapResponse: item => ({ id: item._id, name: item.comboName }),
+            mapResponse: item => ({ id: item._id, name: item.comboName, count: item.usage_count || 0 }),
         },
         endings: {
             title: 'Ending',
             icon: <Flag className={iconsDefaultClasses} />,
-            mapResponse: item => ({ id: item._id, name: item.optionLabel }),
+            mapResponse: item => ({ id: item._id, name: item.optionLabel, count: item.usage_count || 0 }),
         },
     }), [])
 
@@ -256,7 +257,6 @@ const GenerateBook = () => {
                                             icon={storyOptionsConfig[key].icon}
                                             allPlots={data.options}
                                             selectedGenres={selectedGenre ? [selectedGenre] : []}
-                                            allGenres={storyDetails.genres.options}
                                             selectedPlots={selectedValue ? [selectedValue] : []}
                                             onPlotSelectionChange={handlePlotSelectionChange}
                                             error={fieldError}

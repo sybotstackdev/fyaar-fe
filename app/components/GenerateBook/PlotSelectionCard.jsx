@@ -9,7 +9,6 @@ const PlotSelectionCard = ({
     icon,
     allPlots,
     selectedGenres,
-    allGenres,
     selectedPlots,
     onPlotSelectionChange,
     error,
@@ -83,6 +82,7 @@ const PlotSelectionCard = ({
                             <SelectableItem
                                 key={plot.id}
                                 label={plot.name}
+                                count={plot.count}
                                 isSelected={selectedPlots.includes(plot.id)}
                                 onClick={() => handlePlotClick(plot.id)}
                                 disabled={isModeControlledByParent}

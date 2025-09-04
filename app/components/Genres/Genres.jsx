@@ -290,7 +290,7 @@ const Genres = () => {
             <TableBody>
               {genres.map((genre) => (
                 <TableRow
-                  key={genre.id}
+                  key={genre._id}
                   hover
                   className='cursor-pointer'
                   onClick={() => handleRowClick(genre)}
