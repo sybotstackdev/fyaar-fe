@@ -1,21 +1,42 @@
 'use client'
 import React from 'react'
-import { 
-  Users, 
-  Tag, 
-  MessageSquare, 
-  Flame, 
-  TrendingUp, 
-  TrendingDown, 
+import { useState, useEffect } from 'react'
+import {
+  Users,
+  Tag,
+  MessageSquare,
+  Flame,
+  TrendingUp,
+  TrendingDown,
   Activity,
   Calendar,
   Clock,
   Star,
-  Eye,  
+  Eye,
   Heart
 } from 'lucide-react'
+import { bookService } from '@/app/services'
+import { dashboardService } from '@/app/services/dashboardService'
+import Loader from '@/app/components/Common/Loader'
 
 const Page = () => {
+  const [details, setDetails] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  const getProjectDetails = async () => {
+    try {
+      const res = await dashboardService.getProjectDetails()
+      setDetails(res.data)
+    } catch (error) {
+      console.log(error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    getProjectDetails()
+  }, [])
   // Fake data for dashboard tiles
   const statsData = [
     {
@@ -126,6 +147,7 @@ const Page = () => {
     }
   ]
 
+  if (isLoading == true) return <div className='w-full flex justify-center'><Loader /></div>
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -136,32 +158,10 @@ const Page = () => {
 
       {/* Main Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {statsData.map((stat, index) => (
+        {details.map((stat, index) => (
           <div key={index} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">{stat.title}</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{stat.value}</p>
-                <div className="flex items-center mt-2">
-                  {stat.changeType === "positive" ? (
-                    <TrendingUp className="w-4 h-4 text-green-500 mr-1" />
-                  ) : (
-                    <TrendingDown className="w-4 h-4 text-red-500 mr-1" />
-                  )}
-                  <span className={`text-sm font-medium ${
-                    stat.changeType === "positive" ? "text-green-600" : "text-red-600"
-                  }`}>
-                    {stat.change}
-                  </span>
-                  <span className="text-sm text-gray-500 ml-1">from last month</span>
-                </div>
-              </div>
-              <div className={`p-3 rounded-lg ${stat.bgColor}`}>
-                <div className={stat.textColor}>
-                  {stat.icon}
-                </div>
-              </div>
-            </div>
+            <p className="text-sm font-medium text-gray-600">{stat?.title}</p>
+            <p className="text-2xl font-bold text-gray-900 mt-2">{stat?.value}</p>
           </div>
         ))}
       </div>
