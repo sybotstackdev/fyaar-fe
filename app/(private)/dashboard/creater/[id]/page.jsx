@@ -1,5 +1,6 @@
 "use client"
 
+import Loader from "@/app/components/Common/Loader";
 import { WebUsersService } from "@/app/services/webUserServices"
 import { useParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
@@ -24,7 +25,7 @@ const SingleCreator = () => {
     }, [id]);
 
     if (!creator) {
-        return <p className="text-center text-gray-500">Creator not found</p>;
+        return <div className='w-full flex justify-center'><Loader /></div>
     }
 
     // 🔹 Format labels (e.g., ageGroup -> Age Group)
