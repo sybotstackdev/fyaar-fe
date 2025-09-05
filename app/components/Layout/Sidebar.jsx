@@ -1,5 +1,5 @@
 "use client"
-import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon, BookOpen, UploadCloud, Plus, List } from 'lucide-react'
+import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon, BookOpen, UploadCloud, Plus, List, User } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import React, { useState, useEffect } from 'react' // Import useEffect
@@ -18,6 +18,14 @@ const Sidebar = ({ children }) => {
          link: "/dashboard/home",
          roles: ['admin'],
          icon: <HomeIcon className='w-5 h-5' />,
+         children: []
+      },
+      {
+         id: 10,
+         name: "Creater",
+         link: "/dashboard/creater",
+         roles: ['admin'],
+         icon: <User className='w-5 h-5' />,
          children: []
       },
       {
