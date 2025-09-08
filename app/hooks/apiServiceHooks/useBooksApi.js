@@ -64,6 +64,24 @@ export const useBooksApi = () => {
         }
     }, [apiCall]);
 
+    const updateBookTitle = useCallback(async (id, file) => {
+        setButtonLoading(true);
+        try {
+            return await apiCall(() => bookService.updateBookTitle(id, file));
+        } finally {
+            setButtonLoading(false);
+        }
+    }, [apiCall]);
+
+    const updateBookDescription = useCallback(async (id, file) => {
+        setButtonLoading(true);
+        try {
+            return await apiCall(() => bookService.updateBookDescription(id, file));
+        } finally {
+            setButtonLoading(false);
+        }
+    }, [apiCall]);
+
     return {
         loading,
         buttonLoading,
@@ -76,5 +94,7 @@ export const useBooksApi = () => {
         getSingleBook,
         updateBook,
         updateBookCover,
+        updateBookTitle,
+        updateBookDescription
     };
 };

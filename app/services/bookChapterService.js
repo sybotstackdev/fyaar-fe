@@ -13,5 +13,9 @@ export const bookChapterService = {
     deleteChapter: async (id) => {
         const response = await api.delete(`${API_URL}/${id}`);
         return response.data;
-    }
+    },
+    updateBookChapters: async(id) => {
+        const response = await api.put(`${API_URL}/${id}/generate-chapters`)
+        return response.data
+    },
 };

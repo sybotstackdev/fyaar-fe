@@ -35,12 +35,22 @@ export const useBookChaptersApi = () => {
         }
     }, [apiCall]);
 
+    const updateBookChapters = useCallback(async (id) => {
+        setButtonLoading(true);
+        try {
+            return await apiCall(() => bookChapterService.updateBookChapters(id));
+        } finally {
+            setButtonLoading(false);
+        }
+    }, [apiCall]);
+
     return {
         loading,
         buttonLoading,
         error,
         createChapter,
         updateChapter,
-        deleteChapter
+        deleteChapter,
+        updateBookChapters
     };
 };
