@@ -41,7 +41,14 @@ export const bookService = {
         const response = await api.delete(`${API_URL}/${id}`)
         return response.data
     },
-
+    updateBookTitle: async(id) => {
+        const response = await api.put(`${API_URL}/${id}/generate-title`)
+        return response.data
+    },
+    updateBookDescription: async(id) => {
+        const response = await api.put(`${API_URL}/${id}/generate-description`)
+        return response.data
+    },
     updateBookCover: async (id, file) => {
         const formData = new FormData();
         formData.append('file', file);

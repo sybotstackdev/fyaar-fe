@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Book, Plus, Edit, Trash2, ChevronDown } from 'lucide-react';
+import { Book, Plus, Edit, Trash2, ChevronDown, Copy } from 'lucide-react';
 import Button from '../../ui/Button';
 import SideModal from '../../ui/SideModal';
 import ChapterForm from './ChapterForm';
@@ -64,6 +64,22 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast, o
         setShowModal(false);
     };
 
+    // ✅ Copy all chapters with titles & content
+    const handleCopyAll = () => {
+        if (!chapters || chapters.length === 0) {
+            showToast('No chapters to copy', 'error');
+            return;
+        }
+
+        const textToCopy = chapters
+            .sort((a, b) => a.order - b.order)
+            .map((ch, i) => `Chapter ${i + 1}: ${ch.title}\n\n${ch.content}`)
+            .join('\n\n---\n\n');
+
+        navigator.clipboard.writeText(textToCopy)
+            .then(() => showToast('All chapters copied to clipboard!', 'success'))
+            .catch(() => showToast('Failed to copy chapters.', 'error'));
+    };
 
     if (loading) {
         return (
@@ -85,16 +101,28 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast, o
                         <Book className="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 text-gray-400 flex-shrink-0" />
                         <span className="break-words">Chapters ({chapters?.length || 0})</span>
                     </h3>
-                    <Button 
-                        type="button" 
-                        variant="primary" 
-                        onClick={handleAddClick} 
-                        className='inline-flex items-center w-full sm:w-auto justify-center'
-                    >
-                        <Plus className="w-4 h-4 mr-1 flex-shrink-0" />
-                        <span className="hidden sm:inline">Add Chapter</span>
-                        <span className="sm:hidden">Add</span>
-                    </Button>
+                    <div className="flex gap-2 w-full sm:w-auto">
+                        <Button 
+                            type="button" 
+                            variant="secondary"
+                            onClick={handleCopyAll}
+                            className="inline-flex items-center w-full sm:w-auto justify-center"
+                        >
+                            <Copy className="w-4 h-4 mr-1 flex-shrink-0" />
+                            <span className="hidden sm:inline">Copy All</span>
+                            <span className="sm:hidden">Copy</span>
+                        </Button>
+                        <Button 
+                            type="button" 
+                            variant="primary" 
+                            onClick={handleAddClick} 
+                            className='inline-flex items-center w-full sm:w-auto justify-center'
+                        >
+                            <Plus className="w-4 h-4 mr-1 flex-shrink-0" />
+                            <span className="hidden sm:inline">Add Chapter</span>
+                            <span className="sm:hidden">Add</span>
+                        </Button>
+                    </div>
                 </div>
 
                 {chapters && chapters.length > 0 ? (
@@ -147,6 +175,7 @@ const ChapterList = ({ bookId, chapters, loading, error, onSuccess, showToast, o
                     </div>
                 )}
             </div>
+
             {showModal && (
                 <SideModal setShow={setShowModal} title={isEdit ? "Edit Chapter" : "Add New Chapter"}>
                     <ChapterForm
