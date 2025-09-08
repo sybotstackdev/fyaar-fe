@@ -42,7 +42,7 @@ const Instruction = () => {
     const [formData, setFormData] = useState(
         {
             name: '',
-            instructions: '',
+            instructions: [{ instructionName: '', instructionValue: '', instructionInput: '' }],
         }
     )
     const [isEdit, setIsEdit] = useState(false)
@@ -159,6 +159,7 @@ const Instruction = () => {
 
     const handleAddNew = () => {
         setIsEdit(false)
+        setFormData({ name: '', instructions: [{ instructionName: '', instructionValue: '', instructionInput: '' }] })
         setShowModal(true)
     }
 
@@ -286,32 +287,37 @@ const Instruction = () => {
                             </TableHeaderRow>
                         </TableHeader>
                         <TableBody>
-                            {instructions.map((instruction) => (
+                            {instructions?.map((instruction) => {
+                                const items = Array.isArray(instruction?.instructions) ? instruction.instructions : []
+                                const preview = items.length
+                                    ? items.map(i => i?.instructionName).filter(Boolean).join(', ')
+                                    : 'No instructions'
+                                return (
                                 <TableRow
-                                    key={instruction.id}
+                                    key={instruction?.id || instruction?._id}
                                     hover
                                     className='!cursor-pointer'
                                     onClick={() => handleRowClick(instruction)}
                                 >
                                     <TableCell className="w-1/4 min-w-[200px]" >
                                         <div className="flex flex-col">
-                                            <span className="font-medium text-gray-900 truncate">{instruction.name}</span>
+                                            <span className="font-medium text-gray-900 truncate">{instruction?.name || '-'}</span>
                                         </div>
                                     </TableCell>
                                     <TableCell className="w-2/5 min-w-[100px]">
-                                        <span className="text-gray-600 truncate block" title={instruction.instrutions || "No instrutions"}>
-                                            {instruction.instructions || "NowritingStyle"}
+                                        <span className="text-gray-600 truncate block" title={preview}>
+                                            {preview}
                                         </span>
                                     </TableCell>
                                     <TableCell className="w-1/6 min-w-[100px]">
                                         <StatusBadge
-                                            status={instruction.isActive}
-                                            variant={getStatusVariant(instruction.isActive)}
+                                            status={instruction?.isActive}
+                                            variant={getStatusVariant(instruction?.isActive)}
                                         />
                                     </TableCell>
                                     <TableCell className="w-1/6 min-w-[120px]">
                                         <span className="text-sm text-gray-600">
-                                            {new Date(instruction.updatedAt).toLocaleDateString()}
+                                            {instruction?.updatedAt ? new Date(instruction.updatedAt).toLocaleDateString() : '-'}
                                         </span>
                                     </TableCell>
                                     <TableCell align="center" className="w-1/6 min-w-[120px]">
@@ -338,7 +344,8 @@ const Instruction = () => {
                                         </div>
                                     </TableCell>
                                 </TableRow>
-                            ))}
+                                )
+                            })}
                         </TableBody>
                     </Table>
                 </div>
@@ -363,7 +370,7 @@ const Instruction = () => {
                 <Pagination pagination={pagination} getData={getInstructionData} debouncedSearchTerm={debouncedSearchTerm} name="instructions" />
             )}
             {showModal && (
-                <SideModal setShow={() => setShowModal(false)} title={isEdit ? "Edit Instruction" : "Add Instruction"}>
+                <SideModal setShow={() => setShowModal(false)} title={isEdit ? "Edit Instruction" : "Add Instruction"} width='md:w-[800px] lg:w-[900px]'>
                     <InstructionForm
                         setShowModal={setShowModal}
                         formData={formData}
