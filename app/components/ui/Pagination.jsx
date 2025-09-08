@@ -4,7 +4,7 @@ const Pagination = ({ pagination, getData, debouncedSearchTerm,name }) => {
     return (
         <div className="flex items-center justify-between">
             <div className="text-sm text-gray-600">
-                Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} {name}
+                Showing {((pagination.page - 1) * pagination.limit) + 1} to {pagination.totalPages} of {pagination.total} {name}
             </div>
 
             <div className="flex items-center space-x-2">

@@ -21,12 +21,66 @@ const Sidebar = ({ children }) => {
          children: []
       },
       {
-         id: 10,
-         name: "Creater",
-         link: "/dashboard/creater",
+         id: 7,
+         name: "Manage Books",
+         link: "/dashboard/books",
+         onActive: ["books", "upload", "generate"],
          roles: ['admin'],
-         icon: <User className='w-5 h-5' />,
-         children: []
+         icon: <BookOpen className='w-5 h-5' />,
+         children: [
+            {
+               id: 7.1,
+               name: "View Books",
+               link: "/dashboard/books/view",
+               roles: ['admin'],
+               icon: <BookOpen className='w-5 h-5' />
+            },
+            {
+               id: 7.2,
+               name: "Upload Book",
+               link: "/dashboard/books/upload",
+               roles: ['admin'],
+               icon: <UploadCloud className='w-5 h-5' />,
+            },
+            {
+               id: 7.3,
+               name: "Generate Book",
+               link: "/dashboard/books/generate",
+               roles: ['admin'],
+               icon: <UploadCloud className='w-5 h-5' />
+            },
+            {
+               id: 7.4,
+               name: "Batches",
+               link: "/dashboard/books/batch",
+               roles: ['admin'],
+               icon: <List className='w-5 h-5' />
+            }
+         ]
+      },
+      {
+         id: 8,
+         name: "Categories",
+         link: "/dashboard/category",
+         onActive: ["categories", "create", "view"],
+         roles: ['admin'],
+         icon: <Tag className='w-5 h-5' />,
+         children: [
+            {
+               id: 8.1,
+               name: "View Categories",
+               link: "/dashboard/category/view",
+               roles: ['admin'],
+               icon: <Tag className='w-5 h-5' />
+            },
+            {
+               id: 8.2,
+               name: "Create Category",
+               link: "/dashboard/category/create",
+               roles: ['admin'],
+               icon: <Plus className='w-5 h-5' />,
+            }
+         ]
       },
       {
          id: 3,
@@ -105,66 +159,20 @@ const Sidebar = ({ children }) => {
          ]
       },
       {
-         id: 7,
-         name: "Manage Books",
-         link: "/dashboard/books",
-         onActive: ["books", "upload", "generate"],
+         id: 10,
+         name: "Creater",
+         link: "/dashboard/creater",
          roles: ['admin'],
-         icon: <BookOpen className='w-5 h-5' />,
-         children: [
-            {
-               id: 7.1,
-               name: "View Books",
-               link: "/dashboard/books/view",
-               roles: ['admin'],
-               icon: <BookOpen className='w-5 h-5' />
-            },
-            {
-               id: 7.2,
-               name: "Upload Book",
-               link: "/dashboard/books/upload",
-               roles: ['admin'],
-               icon: <UploadCloud className='w-5 h-5' />,
-            },
-            {
-               id: 7.3,
-               name: "Generate Book",
-               link: "/dashboard/books/generate",
-               roles: ['admin'],
-               icon: <UploadCloud className='w-5 h-5' />
-            },
-            {
-               id: 7.4,
-               name: "Batches",
-               link: "/dashboard/books/batch",
-               roles: ['admin'],
-               icon: <List className='w-5 h-5' />
-            }
-         ]
+         icon: <User className='w-5 h-5' />,
+         children: []
       },
       {
-         id: 8,
-         name: "Categories",
-         link: "/dashboard/category",
-         onActive: ["categories", "create", "view"],
+         id: 9,
+         name: "Support",
+         link: "/dashboard/support",
          roles: ['admin'],
-         icon: <Tag className='w-5 h-5' />,
-         children: [
-            {
-               id: 8.1,
-               name: "View Categories",
-               link: "/dashboard/category/view",
-               roles: ['admin'],
-               icon: <Tag className='w-5 h-5' />
-            },
-            {
-               id: 8.2,
-               name: "Create Category",
-               link: "/dashboard/category/create",
-               roles: ['admin'],
-               icon: <Plus className='w-5 h-5' />,
-            }
-         ]
+         icon: <MessageSquare className='w-5 h-5' />,
+         children: []
       },
       {
          id: 6,

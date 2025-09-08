@@ -130,10 +130,8 @@ api.interceptors.response.use(
         // Handle 403 Forbidden
         if (response?.status === 403) {
             console.error('Access forbidden')
-            // Optionally redirect to unauthorized page
-            if (typeof window !== 'undefined') {
-                window.location.href = '/unauthorized'
-            }
+            // Do not hard-redirect; let callers handle 403 gracefully
+            return Promise.reject(error)
         }
 
         // Handle 500 Server Error
