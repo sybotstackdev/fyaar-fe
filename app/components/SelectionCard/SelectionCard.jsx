@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import Input from '../ui/Input'
 import SelectableItem from '../SelectableItem/SelectableItem'
 import Skeleton from '../ui/Skeleton';
+import Button from '../ui/Button';
 
 const SelectionCard = ({
   title,
@@ -34,9 +35,24 @@ const SelectionCard = ({
     onSelectionChange(newSelectedOptions);
   };
 
+  // ✅ Filter options
   const filteredOptions = options.filter(option =>
     option.name.toLowerCase().includes(searchTerm.toLowerCase())
   )
+
+  // ✅ Select All / Clear All toggle
+  const handleSelectAllOrClear = () => {
+    if (selectedOptions.length === filteredOptions.length) {
+      // Clear all
+      onSelectionChange([]);
+    } else {
+      // Select all
+      const allFilteredIds = filteredOptions.map(option => option.id);
+      onSelectionChange(allFilteredIds);
+    }
+  };
+
+  const showSelectAllButton = title !== "Genre" && filteredOptions.length > 0 && selectedOptions.length == 0;
 
   return (
     <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200 max-h-[500px] overflow-y-auto">
@@ -62,8 +78,18 @@ const SelectionCard = ({
               />
             </div>
           )}
+          
         </div>
+        
       </div>
+
+      {showSelectAllButton && (
+            <div className="mb-4 flex justify-end">
+                    <Button size="sm" variant="primary" onClick={handleSelectAllOrClear}>
+                        Select All {'('}{filteredOptions.length}{')'}
+                    </Button>
+                </div>
+          )}
 
       {/* Options */}
       {isLoading ? (

@@ -3,6 +3,7 @@ import React, { useState, useMemo, useEffect } from 'react'
 import Input from '../ui/Input'
 import SelectableItem from '../SelectableItem/SelectableItem'
 import Skeleton from '../ui/Skeleton';
+import Button from '../ui/Button'; // ✅ Assuming you have a Button component
 
 const PlotSelectionCard = ({
     title,
@@ -25,7 +26,6 @@ const PlotSelectionCard = ({
         }
     }, [selectedGenres, activeGenreId])
 
-
     // ✅ Multi-select plot handler
     const handlePlotClick = (plotId) => {
         const newSelectedPlots = selectedPlots.includes(plotId)
@@ -46,6 +46,18 @@ const PlotSelectionCard = ({
             plot.name.toLowerCase().includes(searchTerm.toLowerCase())
         )
     }, [searchTerm, plotsForActiveGenre])
+
+    // ✅ Check if any filtered plot is already selected
+    const anySelected = useMemo(() => {
+        return filteredPlots.some(plot => selectedPlots.includes(plot.id))
+    }, [filteredPlots, selectedPlots])
+
+    // ✅ Select all filtered plots
+    const handleSelectAll = () => {
+        const newSelected = [...selectedPlots, ...filteredPlots.map(plot => plot.id)]
+        const uniqueSelected = [...new Set(newSelected)]
+        onPlotSelectionChange(uniqueSelected)
+    }
 
     return (
         <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
@@ -70,6 +82,15 @@ const PlotSelectionCard = ({
                     </div>
                 </div>
             </div>
+
+            {/* ✅ Show Select All Button */}
+            {!isLoading && filteredPlots.length > 0 && !anySelected && !isModeControlledByParent && (
+                <div className="mb-4 flex justify-end">
+                    <Button size="sm" variant="primary" onClick={handleSelectAll}>
+                        Select All {'('}{filteredPlots.length}{')'}
+                    </Button>
+                </div>
+            )}
 
             {/* Plots list */}
             {isLoading ? (
