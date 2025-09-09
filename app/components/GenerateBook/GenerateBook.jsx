@@ -129,7 +129,7 @@ const GenerateBook = () => {
 
     const defaultValues = useMemo(() => {
         const values = Object.keys(storyOptionsConfig).reduce((acc, key) => {
-            acc[key] = '';
+            acc[key] = key === "genres" ? '' : [];  // 👈 single string for genres
             return acc;
         }, {});
         values.batchName = '';
@@ -148,6 +148,7 @@ const GenerateBook = () => {
 
     const { storyDetails, isAnyCategoryLoading, fetchPlotsByGenre } = useStoryGenerator(storyOptionsConfig);
     const { createBatch, buttonLoading } = useBatchService()
+
 
     useEffect(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -174,43 +175,74 @@ const GenerateBook = () => {
 
 
     const handleSelectionChange = (key, newSelection) => {
-        const newSelectedId = newSelection.length > 0 ? newSelection[newSelection.length - 1] : ''
-        setValue(key, newSelectedId, { shouldValidate: true })
-    }
+        if (key === "genres") {
+            setValue(key, newSelection[0] || '', { shouldValidate: true });
+        } else {
+            setValue(key, newSelection, { shouldValidate: true });
+        }
+    };
+
 
     const handlePlotSelectionChange = (newSelection) => {
-        const newSelectedId = newSelection.length > 0 ? newSelection[newSelection.length - 1] : ''
-        setValue('plots', newSelectedId, { shouldValidate: true })
-    }
+        setValue('plots', newSelection, { shouldValidate: true });
+    };
 
     const handleGenerateBatch = async (data) => {
+        // Normalize keys
         const bookConfiguration = Object.keys(storyOptionsConfig).reduce((acc, key) => {
-            if (data[key]) {
-                const apiKey = key === 'spiceAndMood' ? 'spiceLevels' : key;
-                acc[apiKey] = [data[key]];
+            if (data[key]?.length > 0) {
+                const apiKey = key === "spiceAndMood" ? "spiceLevels" : key;
+                acc[apiKey] = data[key]; // store array
             }
             return acc;
         }, {});
 
+        // Helper: pick random element from array
+        const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        // Generate books with random selections
+        const books = Array.from({ length: Number(data.bookCount) }, () => {
+            const book = {};
+
+            for (const [key, values] of Object.entries(bookConfiguration)) {
+                if (Array.isArray(values)) {
+                    // ✅ wrap in array because schema expects arrays
+                    book[key] = [pickRandom(values)];
+                } else {
+                    // ✅ still wrap single values
+                    book[key] = [values];
+                }
+            }
+
+            return book;
+        });
+
         const submissionData = {
             name: data.batchName,
-            books: Array(Number(data.bookCount)).fill(bookConfiguration)
+            books,
         };
 
+        console.log("📚 Submission Data:", submissionData);
+
         try {
-            const result = await createBatch(submissionData)
+            const result = await createBatch(submissionData);
             if (result.success) {
                 setToast({ message: "Batch created successfully!", type: "success" });
                 reset();
-                setViewMode('selection');
+                setViewMode("selection");
             } else {
-                throw new Error(result.message || 'Failed to create batch.')
+                throw new Error(result.message || "Failed to create batch.");
             }
         } catch (error) {
-            console.error('Batch creation failed:', error)
-            setToast({ message: `Error creating batch: ${error.message}`, type: 'error' })
+            console.error("Batch creation failed:", error);
+            setToast({
+                message: `Error creating batch: ${error.message}`,
+                type: "error",
+            });
         }
-    }
+    };
+
+
 
     const handleGoToPreview = async () => {
         const fieldsToValidate = Object.keys(storyOptionsConfig);
@@ -222,11 +254,11 @@ const GenerateBook = () => {
 
     const storyDataForPreview = Object.keys(storyOptionsConfig).reduce((acc, key) => {
         acc[key] = {
-            selected: formValues[key],
+            selected: formValues[key], // now an array
             options: storyDetails[key]?.options || [],
         }
         return acc
-    }, {})
+    }, {});
 
     const firstStepFields = Object.keys(storyOptionsConfig);
     const watchedFields = watch(firstStepFields);
@@ -256,19 +288,22 @@ const GenerateBook = () => {
                                             title={storyOptionsConfig[key].title}
                                             icon={storyOptionsConfig[key].icon}
                                             allPlots={data.options}
-                                            selectedGenres={selectedGenre ? [selectedGenre] : []}
-                                            selectedPlots={selectedValue ? [selectedValue] : []}
+                                            selectedGenres={selectedGenre ? [selectedGenre] : []}  // ✅ wrap in array
+                                            selectedPlots={formValues[key] || []}
                                             onPlotSelectionChange={handlePlotSelectionChange}
                                             error={fieldError}
                                             isLoading={data.isLoading}
-                                            isModeControlledByParent={!selectedGenre}
+                                            isModeControlledByParent={!selectedGenre?.length}
                                         />
                                     ) : (
                                         <SelectionCard
                                             title={storyOptionsConfig[key].title}
                                             icon={storyOptionsConfig[key].icon}
                                             options={data.options}
-                                            selectedOptions={selectedValue ? [selectedValue] : []}
+                                            selectedOptions={key === "genres"
+                                                ? formValues[key] ? [formValues[key]] : [] // 👈 wrap single value in array
+                                                : formValues[key] || []
+                                            }
                                             onSelectionChange={(newSelection) => handleSelectionChange(key, newSelection)}
                                             error={fieldError}
                                             isLoading={data.isLoading}
