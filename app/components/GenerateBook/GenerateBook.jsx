@@ -12,6 +12,7 @@ import { useBookOptions } from '../../hooks/useBookOptions'
 import { useBatchService } from '../../hooks/apiServiceHooks/useBatchService'
 import Toast from '@/app/components/ui/Toast';
 import Link from 'next/link'
+import { useAuthorsApi } from '@/app/hooks/apiServiceHooks/useAuthorsApi'
 const useStoryGenerator = (storyOptionsConfig) => {
     const [storyDetails, setStoryDetails] = useState(
         Object.keys(storyOptionsConfig).reduce((acc, key) => {
@@ -22,9 +23,10 @@ const useStoryGenerator = (storyOptionsConfig) => {
 
     const { optionsData, isLoading: areOptionsLoading, error: optionsError, fetchOptions } = useBookOptions();
     const { getAllPlots } = usePlotApi();
+    const { getAllAuthors } = useAuthorsApi()
 
     useEffect(() => {
-        fetchOptions({ sort: 'usage_count', order: 'desc' });
+        fetchOptions({ sort: 'usage_count', order: 'desc', genre: storyDetails?.genres });
     }, [fetchOptions]);
 
     useEffect(() => {
@@ -33,7 +35,7 @@ const useStoryGenerator = (storyOptionsConfig) => {
                 ...prev,
                 genres: { ...prev.genres, options: (optionsData.genres || []).map(storyOptionsConfig.genres.mapResponse), isLoading: false },
                 narratives: { ...prev.narratives, options: (optionsData.narratives || []).map(storyOptionsConfig.narratives.mapResponse), isLoading: false },
-                authors: { ...prev.authors, options: (optionsData.authors || []).map(storyOptionsConfig.authors.mapResponse), isLoading: false },
+                authors: { ...prev.authors, options: ([]).map(storyOptionsConfig.authors.mapResponse), isLoading: false },
                 locations: { ...prev.locations, options: (optionsData.locations || []).map(storyOptionsConfig.locations.mapResponse), isLoading: false },
                 spiceAndMood: { ...prev.spiceAndMood, options: (optionsData.spiceLevels || []).map(storyOptionsConfig.spiceAndMood.mapResponse), isLoading: false },
                 endings: { ...prev.endings, options: (optionsData.endings || []).map(storyOptionsConfig.endings.mapResponse), isLoading: false },
@@ -59,7 +61,23 @@ const useStoryGenerator = (storyOptionsConfig) => {
         }
         setStoryDetails(prev => ({ ...prev, plots: { ...prev.plots, isLoading: true } }));
         try {
-            const response = await getAllPlots({ isActive: true, limit: 100, genre: genreId, sort: 'usage_count', order: 'desc' });
+            const response = await getAllPlots({
+                isActive: true,
+                limit: 100,
+                genre: genreId,
+                sort: 'usage_count',
+                order: 'desc'
+            });
+
+            const authorResponse = await getAllAuthors({
+                isActive: true,
+                limit: 100,
+                genre: genreId,
+                sort: 'usage_count',
+                order: 'desc'
+            });
+
+            // ✅ Handle Plots
             if (response?.success && response?.data?.results) {
                 const mappedOptions = response.data.results.map(item => ({
                     id: item._id,
@@ -67,14 +85,49 @@ const useStoryGenerator = (storyOptionsConfig) => {
                     genre: genreId,
                     count: item.usage_count || 0
                 }));
-                setStoryDetails(prev => ({ ...prev, plots: { ...prev.plots, options: mappedOptions, isLoading: false } }));
+                setStoryDetails(prev => ({
+                    ...prev,
+                    plots: {
+                        ...prev.plots,
+                        options: mappedOptions,
+                        isLoading: false,
+                        error: null
+                    }
+                }));
             } else {
                 throw new Error('API response for plots was not successful or missing data.');
             }
+
+            // ✅ Handle Authors
+            if (authorResponse?.success && authorResponse?.data?.results) {
+                const mappedAuthors = authorResponse.data.results.map(item => ({
+                    id: item._id,
+                    name: item.authorName, // make sure API returns "name" for authors
+                    genre: item?.genre?._id,
+                    count: item.length || 0
+                }));
+                setStoryDetails(prev => ({
+                    ...prev,
+                    authors: {
+                        ...prev.authors,
+                        options: mappedAuthors,
+                        isLoading: false,
+                        error: null
+                    }
+                }));
+            } else {
+                throw new Error('API response for authors was not successful or missing data.');
+            }
+
         } catch (error) {
-            console.error('Failed to load plots:', error);
-            setStoryDetails(prev => ({ ...prev, plots: { ...prev.plots, error: 'Failed to load Plots.', isLoading: false } }));
+            console.error('Failed to load plots/authors:', error);
+            setStoryDetails(prev => ({
+                ...prev,
+                plots: { ...prev.plots, error: 'Failed to load Plots.', isLoading: false },
+                authors: { ...prev.authors, error: 'Failed to load Authors.', isLoading: false }
+            }));
         }
+
     }, [getAllPlots]);
 
     const isAnyCategoryLoading = useMemo(() => {

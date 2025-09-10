@@ -22,10 +22,11 @@ export const useBookOptions = () => {
     const { getAllTags } = useTagsApi();
 
     const fetchOptions = useCallback(async (sortOptions = {}) => {
+        console.log(optionsData)
         setIsLoading(true);
         setError(null);
         try {
-            const params = { limit: 100, isActive: true };
+            const params = { limit: 100, isActive: true , genre : optionsData?.genres };
             if (sortOptions.sort) {
                 params.sort = sortOptions.sort;
             }
