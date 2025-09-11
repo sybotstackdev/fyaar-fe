@@ -10,6 +10,8 @@ import CategorySidebar from './CategorySidebar'
 import { ArrowLeft, Edit } from 'lucide-react'
 import QuickAction from '../../Common/QuickAction'
 import ConfirmationModal from '../../ui/ConfirmationModal'
+import SideModal from '../../ui/SideModal'
+import EditCategory from './EditCategory'
 
 const ViewCategory = () => {
     const params = useParams();
@@ -19,6 +21,7 @@ const ViewCategory = () => {
     const [hasAttemptedFetch, setHasAttemptedFetch] = useState(false)
     const [toast, setToast] = useState(null)
     const [bookToDelete, setBookToDelete] = useState(null)
+    const [openSideModal, setOpenSideModal] = useState(false)
 
     useEffect(() => {
         if (id) {
@@ -88,7 +91,7 @@ const ViewCategory = () => {
                     </div>
                     <div className="lg:col-span-1 space-y-6">
                         <QuickAction
-                            handleEdit={() => { }}
+                            handleEdit={() => setOpenSideModal(true)}
                             backUrl={'/dashboard/category/view'}
                             backText={'Back to Categories'}
                             buttonText={'Edit Category'}
@@ -125,6 +128,16 @@ const ViewCategory = () => {
                     </p>
                 )}
             </ConfirmationModal>
+
+            {/* Edit Category Modal */}
+            {
+                openSideModal && (
+                    <SideModal setShow={setOpenSideModal}>
+                        <EditCategory category={category}/>
+                    </SideModal>
+                )
+            }
+
         </div>
     )
 }

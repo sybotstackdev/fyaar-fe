@@ -17,6 +17,7 @@ const EditBook = ({ book, optionsData, isLoadingOptions, optionsError, onSuccess
     const [plotOptions, setPlotOptions] = useState([]);
     const [isLoadingPlots, setIsLoadingPlots] = useState(false);
 
+    console.log(book)
     const { control, handleSubmit, watch, setValue, getValues, formState: { errors } } = useForm({
         resolver: zodResolver(editBookSchema),
         defaultValues: {
@@ -31,6 +32,7 @@ const EditBook = ({ book, optionsData, isLoadingOptions, optionsError, onSuccess
             ending: book.endings?.[0]?._id || '',
             spiceLevel: book.spiceLevels?.[0]?._id || '',
             location: book.locations?.[0]?._id || '',
+            readtime: book.readtime || 0
         },
         mode: 'onBlur',
     });
@@ -87,6 +89,7 @@ const EditBook = ({ book, optionsData, isLoadingOptions, optionsError, onSuccess
                 endings: data.ending ? [data.ending] : [],
                 spiceLevels: data.spiceLevel ? [data.spiceLevel] : [],
                 locations: data.location ? [data.location] : [],
+                readtime: data.readtime
             };
             const response = await updateBook(book._id, payload);
             if (response.success) {
@@ -156,6 +159,34 @@ const EditBook = ({ book, optionsData, isLoadingOptions, optionsError, onSuccess
             <Controller name="location" control={control} render={({ field }) => (
                 <Select label="Location" placeholder="Select a location..." options={optionsData.locations.map(l => ({ value: l._id, label: l.name }))} error={errors.location?.message} isClearable {...field} />
             )} />
+
+            <Controller
+                name="readtime"
+                control={control}
+                render={({ field }) => {
+                    const options = Array.from({ length: 19 }, (_, i) => {
+                        const value = i * 5
+                        return { value, label: `${value} min` }
+                    })
+
+                    return (
+                        <Select
+                            label="Readtime"
+                            placeholder="Select a Readtime for book..."
+                            options={options}
+                            error={errors.readtime?.message}
+                            isClearable
+                            value={field.value ?? ""} // "" clears safely
+                            onChange={(e) => {
+                                const val = e.target.value
+                                field.onChange(val === "" ? undefined : Number(val))
+                            }}
+                        />
+                    )
+                }}
+            />
+
+
 
             <div className="flex justify-end pt-4 mt-4 border-t border-gray-200 space-x-3">
                 <Button type="button" variant="outline" onClick={() => setShowModal(false)}>

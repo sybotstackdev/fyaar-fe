@@ -161,6 +161,7 @@ const InstructionForm = ({ setShowModal, formData, setFormData, isEdit = false, 
                                         required
                                     />
                                 </div>
+                                {!isEdit && (
                                 <div className="flex gap-2 items-end">
                                     <TextArea 
                                         label="Instruction Input (optional)"
@@ -179,6 +180,7 @@ const InstructionForm = ({ setShowModal, formData, setFormData, isEdit = false, 
                                         Remove
                                     </button>
                                 </div>
+                                )}
                             </div>
                         ))}
                         {(!formData.instructions || formData.instructions.length === 0) && (

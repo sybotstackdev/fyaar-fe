@@ -1,5 +1,5 @@
 "use client"
-import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon, BookOpen, UploadCloud, Plus, List, User } from 'lucide-react'
+import { HomeIcon, Settings, ChevronDown, ChevronRight, LogOut, Tag, MessageSquare, Flame, MapPin, User2, Clipboard, FlagIcon, BookOpen, UploadCloud, Plus, List, User, Users, MessageCircle } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import React, { useState, useEffect } from 'react' // Import useEffect
@@ -18,6 +18,22 @@ const Sidebar = ({ children }) => {
          link: "/dashboard/home",
          roles: ['admin'],
          icon: <HomeIcon className='w-5 h-5' />,
+         children: []
+      },
+      {
+         id: 11,
+         name: "Users",
+         link: "/dashboard/users",
+         roles: ['admin'],
+         icon: <Users className='w-5 h-5' />,
+         children: []
+      },
+      {
+         id: 12,
+         name: "Reports",
+         link: "/dashboard/report",
+         roles: ['admin'],
+         icon: <MessageCircle className='w-5 h-5' />,
          children: []
       },
       {
@@ -91,22 +107,6 @@ const Sidebar = ({ children }) => {
          children: []
       },
       {
-         id: 4,
-         name: "Plots",
-         link: "/dashboard/plots",
-         roles: ['admin'],
-         icon: <FlagIcon className='w-5 h-5' />,
-         children: []
-      },
-      {
-         id: 5,
-         name: "Author",
-         link: "/dashboard/author",
-         roles: ['admin'],
-         icon: <User2 className='w-5 h-5' />,
-         children: []
-      },
-      {
          id: 2,
          name: "Settings",
          link: "/dashboard/settings/genres",
@@ -155,7 +155,23 @@ const Sidebar = ({ children }) => {
                link: "/dashboard/settings/tags",
                roles: ['admin'],
                icon: <Tag className='w-4 h-4' />
-            }
+            },
+                  {
+         id: 2.7,
+         name: "Plots",
+         link: "/dashboard/plots",
+         roles: ['admin'],
+         icon: <FlagIcon className='w-5 h-5' />,
+         children: []
+      },
+      {
+         id: 2.8,
+         name: "Author",
+         link: "/dashboard/author",
+         roles: ['admin'],
+         icon: <User2 className='w-5 h-5' />,
+         children: []
+      },
          ]
       },
       {

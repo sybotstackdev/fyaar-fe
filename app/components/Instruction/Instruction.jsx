@@ -250,14 +250,14 @@ const Instruction = () => {
                     <Table>
                         <TableHeader>
                             <TableHeaderRow >
-                                <TableHeaderCell
+                                {/* <TableHeaderCell
 
                                     onSort={() => handleSort('authorName')}
                                     sortDirection={getSortDirection('authorName')}
                                     className="w-1/4 min-w-[100px]"
                                 >
                                     Name
-                                </TableHeaderCell>
+                                </TableHeaderCell> */}
                                 <TableHeaderCell
 
                                     onSort={() => handleSort('instrutions')}
@@ -299,11 +299,11 @@ const Instruction = () => {
                                     className='!cursor-pointer'
                                     onClick={() => handleRowClick(instruction)}
                                 >
-                                    <TableCell className="w-1/4 min-w-[200px]" >
+                                    {/* <TableCell className="w-1/4 min-w-[200px]" >
                                         <div className="flex flex-col">
                                             <span className="font-medium text-gray-900 truncate">{instruction?.name || '-'}</span>
                                         </div>
-                                    </TableCell>
+                                    </TableCell> */}
                                     <TableCell className="w-2/5 min-w-[100px]">
                                         <span className="text-gray-600 truncate block" title={preview}>
                                             {preview}
@@ -322,7 +322,7 @@ const Instruction = () => {
                                     </TableCell>
                                     <TableCell align="center" className="w-1/6 min-w-[120px]">
                                         <div
-                                            className="flex items-center justify-center space-x-2"
+                                            className="flex space-x-2"
                                             onClick={(e) => e.stopPropagation()} // Prevent row click for action buttons
                                         >
                                             <ActionButton
