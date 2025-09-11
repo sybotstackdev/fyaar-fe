@@ -13,6 +13,7 @@ export const bookSchema = z.object({
     location: z.string().optional(),
     spiceLevel: z.string().optional(),
     ending: z.string().optional(),
+    readtime : z.number().optional(),
     tags: z.array(z.string()).min(1, { message: "At least one tag is required." }),
     title: z.string().min(1, { message: "Book title must be at least 1 characters." }),
     description: z.string()
@@ -49,5 +50,6 @@ export const editBookSchema = z.object({
     spiceLevel: z.string().optional().nullable(),
     location: z.string().optional().nullable(),
     tags: z.array(z.string()).min(1, { message: "At least one tag is required." }),
+    readtime : z.number().optional()
 });
 
