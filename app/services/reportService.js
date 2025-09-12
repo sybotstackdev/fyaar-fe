@@ -1,8 +1,8 @@
 import api from '../lib/api';
 
 export const reportService = {
-    getReportData: async () => {
-        const response = await api.get('/report');
+    getReportData: async (params) => {
+        const response = await api.get('/report', { params : params });
         return response.data;
     },
 
