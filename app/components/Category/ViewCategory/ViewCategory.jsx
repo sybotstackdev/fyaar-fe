@@ -90,14 +90,14 @@ const ViewCategory = () => {
                         <CategoryDetails category={category} onDeleteBook={setBookToDelete} />
                     </div>
                     <div className="lg:col-span-1 space-y-6">
-                        <QuickAction
+                        {/* <QuickAction
                             handleEdit={() => setOpenSideModal(true)}
                             backUrl={'/dashboard/category/view'}
                             backText={'Back to Categories'}
                             buttonText={'Edit Category'}
                             buttonIcon={<Edit className="w-4 h-4 mr-2" />}
                             backIcon={<ArrowLeft className="w-4 h-4 mr-2" />}
-                        />
+                        /> */}
                         <CategorySidebar category={category} />
                     </div>
 

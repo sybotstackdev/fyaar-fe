@@ -55,19 +55,47 @@ const SelectableBookList = ({ books, loading, selectedBookIds, onSelectionChange
         );
     }
 
+    // ✅ Separate selected and unselected
+    const selectedBooks = books.filter(book => selectedBookIds.includes(book._id));
+    const unselectedBooks = books.filter(book => !selectedBookIds.includes(book._id));
+
     return (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
-            {books.map(book => (
-                <BookCard
-                    key={book._id}
-                    book={book}
-                    isSelected={selectedBookIds.includes(book._id)}
-                    onToggle={() => handleToggle(book._id)}
-                />
-            ))}
+        <div className="space-y-8">
+            {/* Selected Section */}
+            {selectedBooks.length > 0 && (
+                <div>
+                    <h3 className="text-lg font-semibold text-indigo-600 mb-3">Selected Books</h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
+                        {selectedBooks.map(book => (
+                            <BookCard
+                                key={book._id}
+                                book={book}
+                                isSelected={true}
+                                onToggle={() => handleToggle(book._id)}
+                            />
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Unselected Section */}
+            <div>
+                <h3 className="text-lg font-semibold text-gray-700 mb-3">Available Books</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
+                    {unselectedBooks.map(book => (
+                        <BookCard
+                            key={book._id}
+                            book={book}
+                            isSelected={false}
+                            onToggle={() => handleToggle(book._id)}
+                        />
+                    ))}
+                </div>
+            </div>
         </div>
     );
 };
+
 
 export default SelectableBookList;
 

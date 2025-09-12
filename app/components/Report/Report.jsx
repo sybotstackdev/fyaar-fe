@@ -52,7 +52,7 @@ const ReportsTable = () => {
                 limit,
                 search,
             })
-            setReports(res.data || [])
+            setReports(res.data.data || [])
             setPagination(res.data.pagination)
             setError(null)
         } catch (err) {
@@ -81,7 +81,7 @@ const ReportsTable = () => {
         try {
             setButtonLoading(true)
             await deleteReport(reportToDelete._id)
-            setReports((prev) => prev.filter((r) => r._id !== reportToDelete._id))
+            fetchReports(1, debouncedSearch)
             handleDeleteCancel()
         } catch (err) {
             console.error("Delete failed:", err)
@@ -138,51 +138,111 @@ const ReportsTable = () => {
             )}
 
             {/* Table */}
+            {/* Table (Desktop) */}
             {!loading && reports.length > 0 && (
-                <div className="overflow-x-auto">
-                    <Table>
-                        <TableHeader>
-                            <TableHeaderRow>
-                                <TableHeaderCell>Book Title</TableHeaderCell>
-                                <TableHeaderCell>Report</TableHeaderCell>
-                                <TableHeaderCell>Status</TableHeaderCell>
-                                <TableHeaderCell>Created At</TableHeaderCell>
-                                <TableHeaderCell align="center">Actions</TableHeaderCell>
-                            </TableHeaderRow>
-                        </TableHeader>
-                        <TableBody>
-                            {reports.map((report) => (
-                                <TableRow key={report._id} hover onClick={() => router.push(`/dashboard/report/${report._id}`)}>
-                                    <TableCell>{report.book?.title || "-"}</TableCell>
-                                    <TableCell className="max-w-sm truncate">
-                                        {report.report}
-                                    </TableCell>
-                                    <TableCell>
-                                        {report.isRead ? (
-                                            <span className="text-green-500 bg-green-50 text-sm  h-fit pl-3 pr-3 pt-0.5 pb-0.5 rounded-full  w-[30px]">Read</span>
-                                        ) : (
-                                            <span className="text-yellow-500 bg-yellow-50 text-sm h-fit pl-3 pr-3 pt-0.5 pb-0.5 rounded-full  w-[30px]">Unread</span>
-                                        )}
-                                    </TableCell>
-                                    <TableCell>
+                <>
+                    {/* Desktop Table */}
+                    <div className="hidden md:block overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableHeaderRow>
+                                    <TableHeaderCell>Book Title</TableHeaderCell>
+                                    <TableHeaderCell>Report</TableHeaderCell>
+                                    <TableHeaderCell>Status</TableHeaderCell>
+                                    <TableHeaderCell>Created At</TableHeaderCell>
+                                    <TableHeaderCell align="center">Actions</TableHeaderCell>
+                                </TableHeaderRow>
+                            </TableHeader>
+                            <TableBody>
+                                {reports.map((report) => (
+                                    <TableRow
+                                        key={report._id}
+                                        hover
+                                        onClick={() =>
+                                            router.push(`/dashboard/report/${report._id}`)
+                                        }
+                                    >
+                                        <TableCell>{report.book?.title || "-"}</TableCell>
+                                        <TableCell className="max-w-sm truncate">
+                                            {report.report}
+                                        </TableCell>
+                                        <TableCell>
+                                            {report.isRead ? (
+                                                <span className="text-green-500 bg-green-50 text-sm px-3 py-0.5 rounded-full">
+                                                    Read
+                                                </span>
+                                            ) : (
+                                                <span className="text-yellow-500 bg-yellow-50 text-sm px-3 py-0.5 rounded-full">
+                                                    Unread
+                                                </span>
+                                            )}
+                                        </TableCell>
+                                        <TableCell>
+                                            {new Date(report.createdAt).toLocaleDateString()}
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            <div
+                                                className="flex space-x-2"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                <ActionButton
+                                                    icon={<Trash2 className="w-4 h-4" />}
+                                                    onClick={() => handleDeleteClick(report)}
+                                                    variant="danger"
+                                                    title="Delete Report"
+                                                />
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
+
+                    {/* Mobile Cards */}
+                    <div className="block md:hidden space-y-4">
+                        {reports.map((report) => (
+                            <div
+                                key={report._id}
+                                className="bg-white rounded-lg shadow p-4 border hover:shadow-md transition cursor-pointer"
+                                onClick={() => router.push(`/dashboard/report/${report._id}`)}
+                            >
+                                <div className="flex justify-between items-center mb-2">
+                                    <h3 className="font-medium text-gray-900">
+                                        {report.book?.title || "Untitled"}
+                                    </h3>
+                                    <span
+                                        className={`text-xs px-2 py-1 rounded-full ${report.isRead
+                                                ? "bg-green-50 text-green-600"
+                                                : "bg-yellow-50 text-yellow-600"
+                                            }`}
+                                    >
+                                        {report.isRead ? "Read" : "Unread"}
+                                    </span>
+                                </div>
+                                <p className="text-sm text-gray-700 line-clamp-2">
+                                    {report.report}
+                                </p>
+                                <div className="flex justify-between items-center mt-3">
+                                    <span className="text-xs text-gray-500">
                                         {new Date(report.createdAt).toLocaleDateString()}
-                                    </TableCell>
-                                    <TableCell align="center">
-                                        <div className="flex space-x-2">
-                                            <ActionButton
-                                                icon={<Trash2 className="w-4 h-4" />}
-                                                onClick={() => handleDeleteClick(report)}
-                                                variant="danger"
-                                                title="Delete Report"
-                                            />
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
+                                    </span>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation()
+                                            handleDeleteClick(report)
+                                        }}
+                                        className="text-red-600 hover:text-red-800 text-sm flex items-center gap-1"
+                                    >
+                                        <Trash2 className="w-4 h-4" /> Delete
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </>
             )}
+
 
             {/* Empty */}
             {!loading && reports.length === 0 && (

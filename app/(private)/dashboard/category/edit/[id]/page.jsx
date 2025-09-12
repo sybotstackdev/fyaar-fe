@@ -131,10 +131,11 @@ const EditCategory = () => {
     }, [selectedGenres, selectedTags, getAllBooks])
 
     const onSubmit = async (data) => {
+        console.log(data)
         const response = await updateCategory(params.id, data)
         if (response.success) {
             setToast({ message: "Category updated successfully!", type: "success" })
-            router.push("/categories") // redirect after save
+            router.push(`/dashboard/category/view/${params.id}`) // redirect after save
         } else {
             setToast({ message: response.message || "Failed to update category.", type: "error" })
         }

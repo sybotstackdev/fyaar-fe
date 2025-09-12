@@ -215,7 +215,7 @@ const Page = () => {
                 </div>
               </div>
             </div>
-            <GenreVariant
+            {/* <GenreVariant
               genreId={genre._id}
               variants={genre?.variants}
               loading={loading}
@@ -224,7 +224,7 @@ const Page = () => {
               showToast={showToast}
               onDeleteSuccess={handleVariantDeleteSuccess}
               buttonLoading={buttonLoading}
-            />
+            /> */}
           </div>
 
           {/* Sidebar */}

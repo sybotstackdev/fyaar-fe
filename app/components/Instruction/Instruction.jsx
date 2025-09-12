@@ -164,7 +164,7 @@ const Instruction = () => {
     }
 
     return (
-        <div className="space-y-6 ">
+        <div className="space-y-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
@@ -173,14 +173,12 @@ const Instruction = () => {
                 </div>
                 <button
                     onClick={() => handleAddNew()}
-                    type='button'
+                    type="button"
                     disabled={buttonLoading}
                     className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    <>
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add Instruction
-                    </>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Instruction
                 </button>
             </div>
 
@@ -203,7 +201,7 @@ const Instruction = () => {
                 </div>
                 {searchTerm && (
                     <button
-                        onClick={() => setSearchTerm('')}
+                        onClick={() => setSearchTerm("")}
                         className="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
                     >
                         Clear
@@ -215,11 +213,6 @@ const Instruction = () => {
             {error && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
                     <div className="flex items-center">
-                        <div className="flex-shrink-0">
-                            <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                            </svg>
-                        </div>
                         <div className="ml-3">
                             <h3 className="text-sm font-medium text-red-800">Error loading instructions</h3>
                             <p className="text-sm text-red-700 mt-1">{error}</p>
@@ -236,7 +229,7 @@ const Instruction = () => {
                 </div>
             )}
 
-            {/* Loading State */}
+            {/* Loading */}
             {loading && (
                 <div className="flex items-center justify-center py-12">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
@@ -244,131 +237,187 @@ const Instruction = () => {
                 </div>
             )}
 
-            {/* Table */}
-            {!loading && (
-                <div className="overflow-x-auto">
-                    <Table>
-                        <TableHeader>
-                            <TableHeaderRow >
-                                {/* <TableHeaderCell
+            {/* Table for PC */}
+            {!loading && instructions.length > 0 && (
+                <>
+                    {/* PC Table View */}
+                    <div className="hidden sm:block overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableHeaderRow>
+                                    <TableHeaderCell
+                                        onSort={() => handleSort("instrutions")}
+                                        sortDirection={getSortDirection("instrutions")}
+                                        className="w-2/5 min-w-[100px]"
+                                    >
+                                        Instruction
+                                    </TableHeaderCell>
+                                    <TableHeaderCell
+                                        onSort={() => handleSort("isActive")}
+                                        sortDirection={getSortDirection("isActive")}
+                                        className="w-1/6"
+                                    >
+                                        Status
+                                    </TableHeaderCell>
+                                    <TableHeaderCell
+                                        onSort={() => handleSort("createdAt")}
+                                        sortDirection={getSortDirection("createdAt")}
+                                        className="w-1/6 min-w-[120px]"
+                                    >
+                                        Created
+                                    </TableHeaderCell>
+                                    <TableHeaderCell align="center" className="w-1/6 min-w-[120px]">
+                                        Actions
+                                    </TableHeaderCell>
+                                </TableHeaderRow>
+                            </TableHeader>
+                            <TableBody>
+                                {instructions.map((instruction) => {
+                                    const items = Array.isArray(instruction?.instructions)
+                                        ? instruction.instructions
+                                        : [];
+                                    const preview = items.length
+                                        ? items.map((i) => i?.instructionName).filter(Boolean).join(", ")
+                                        : "No instructions";
+                                    return (
+                                        <TableRow
+                                            key={instruction?.id || instruction?._id}
+                                            hover
+                                            className="!cursor-pointer"
+                                            onClick={() => handleRowClick(instruction)}
+                                        >
+                                            <TableCell>
+                                                <span className="text-gray-600 truncate block" title={preview}>
+                                                    {preview}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell>
+                                                <StatusBadge
+                                                    status={instruction?.isActive}
+                                                    variant={getStatusVariant(instruction?.isActive)}
+                                                />
+                                            </TableCell>
+                                            <TableCell>
+                                                <span className="text-sm text-gray-600">
+                                                    {instruction?.updatedAt
+                                                        ? new Date(instruction.updatedAt).toLocaleDateString()
+                                                        : "-"}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell align="center">
+                                                <div
+                                                    className="flex space-x-2"
+                                                    onClick={(e) => e.stopPropagation()}
+                                                >
+                                                    <ActionButton
+                                                        icon={<Edit className="w-4 h-4" />}
+                                                        onClick={(e) =>
+                                                            handleActionClick(e, () => handleEdit(instruction))
+                                                        }
+                                                        variant="primary"
+                                                        title="Edit instruction"
+                                                        disabled={buttonLoading}
+                                                    />
+                                                    <ActionButton
+                                                        icon={<Trash2 className="w-4 h-4" />}
+                                                        onClick={(e) =>
+                                                            handleActionClick(e, () => handleDeleteClick(instruction))
+                                                        }
+                                                        variant="danger"
+                                                        title="Delete instruction"
+                                                        disabled={buttonLoading}
+                                                    />
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    );
+                                })}
+                            </TableBody>
+                        </Table>
+                    </div>
 
-                                    onSort={() => handleSort('authorName')}
-                                    sortDirection={getSortDirection('authorName')}
-                                    className="w-1/4 min-w-[100px]"
-                                >
-                                    Name
-                                </TableHeaderCell> */}
-                                <TableHeaderCell
-
-                                    onSort={() => handleSort('instrutions')}
-                                    sortDirection={getSortDirection('instrutions')}
-                                    className="w-2/5 min-w-[100px]"
-                                >
-                                    Instruction
-                                </TableHeaderCell>
-
-                                <TableHeaderCell
-
-                                    onSort={() => handleSort('isActive')}
-                                    sortDirection={getSortDirection('isActive')}
-                                    className="w-1/6 "
-                                >
-                                    Status
-                                </TableHeaderCell>
-                                <TableHeaderCell
-
-                                    onSort={() => handleSort('createdAt')}
-                                    sortDirection={getSortDirection('createdAt')}
-                                    className="w-1/6 min-w-[120px]"
-                                >
-                                    Created
-                                </TableHeaderCell>
-                                <TableHeaderCell align="center" className="w-1/6 min-w-[120px]">Actions</TableHeaderCell>
-                            </TableHeaderRow>
-                        </TableHeader>
-                        <TableBody>
-                            {instructions?.map((instruction) => {
-                                const items = Array.isArray(instruction?.instructions) ? instruction.instructions : []
-                                const preview = items.length
-                                    ? items.map(i => i?.instructionName).filter(Boolean).join(', ')
-                                    : 'No instructions'
-                                return (
-                                <TableRow
+                    {/* Mobile Card View */}
+                    <div className="grid gap-4 sm:hidden">
+                        {instructions.map((instruction) => {
+                            const items = Array.isArray(instruction?.instructions)
+                                ? instruction.instructions
+                                : [];
+                            const preview = items.length
+                                ? items.map((i) => i?.instructionName).filter(Boolean).join(", ")
+                                : "No instructions";
+                            return (
+                                <div
                                     key={instruction?.id || instruction?._id}
-                                    hover
-                                    className='!cursor-pointer'
+                                    className="bg-white p-4 rounded-lg shadow hover:shadow-md transition cursor-pointer"
                                     onClick={() => handleRowClick(instruction)}
                                 >
-                                    {/* <TableCell className="w-1/4 min-w-[200px]" >
-                                        <div className="flex flex-col">
-                                            <span className="font-medium text-gray-900 truncate">{instruction?.name || '-'}</span>
-                                        </div>
-                                    </TableCell> */}
-                                    <TableCell className="w-2/5 min-w-[100px]">
-                                        <span className="text-gray-600 truncate block" title={preview}>
+                                    <div className="flex justify-between items-start mb-2">
+                                        <h3 className="font-medium text-gray-900 line-clamp-2">
                                             {preview}
-                                        </span>
-                                    </TableCell>
-                                    <TableCell className="w-1/6 min-w-[100px]">
+                                        </h3>
                                         <StatusBadge
                                             status={instruction?.isActive}
                                             variant={getStatusVariant(instruction?.isActive)}
                                         />
-                                    </TableCell>
-                                    <TableCell className="w-1/6 min-w-[120px]">
-                                        <span className="text-sm text-gray-600">
-                                            {instruction?.updatedAt ? new Date(instruction.updatedAt).toLocaleDateString() : '-'}
-                                        </span>
-                                    </TableCell>
-                                    <TableCell align="center" className="w-1/6 min-w-[120px]">
-                                        <div
-                                            className="flex space-x-2"
-                                            onClick={(e) => e.stopPropagation()} // Prevent row click for action buttons
-                                        >
-                                            <ActionButton
-                                                icon={<Edit className="w-4 h-4" />}
-                                                onClick={(e) => handleActionClick(e, () => handleEdit(instruction))}
-                                                variant="primary"
-                                                title="Edit instruction"
-                                                className='cursor-pointer'
-                                                disabled={buttonLoading}
-                                            />
-                                            <ActionButton
-                                                icon={<Trash2 className="w-4 h-4" />}
-                                                onClick={(e) => handleActionClick(e, () => handleDeleteClick(instruction))}
-                                                variant="danger"
-                                                title="Delete instruction"
-                                                className='cursor-pointer'
-                                                disabled={buttonLoading}
-                                            />
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                                )
-                            })}
-                        </TableBody>
-                    </Table>
-                </div>
+                                    </div>
+                                    <p className="text-sm text-gray-500">
+                                        {instruction?.updatedAt
+                                            ? new Date(instruction.updatedAt).toLocaleDateString()
+                                            : "-"}
+                                    </p>
+                                    <div
+                                        className="flex gap-2 mt-3"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <ActionButton
+                                            icon={<Edit className="w-4 h-4" />}
+                                            onClick={(e) =>
+                                                handleActionClick(e, () => handleEdit(instruction))
+                                            }
+                                            variant="primary"
+                                            title="Edit instruction"
+                                            disabled={buttonLoading}
+                                        />
+                                        <ActionButton
+                                            icon={<Trash2 className="w-4 h-4" />}
+                                            onClick={(e) =>
+                                                handleActionClick(e, () => handleDeleteClick(instruction))
+                                            }
+                                            variant="danger"
+                                            title="Delete instruction"
+                                            disabled={buttonLoading}
+                                        />
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </>
             )}
 
             {/* Empty State */}
             {!loading && instructions.length === 0 && (
                 <div className="text-center py-12">
-                    <div className="text-gray-400 mb-4">
-                        <Search className="w-12 h-12 mx-auto" />
-                    </div>
+                    <Search className="w-12 h-12 mx-auto text-gray-400 mb-4" />
                     <h3 className="text-lg font-medium text-gray-900 mb-2">No instructions found</h3>
                     <p className="text-gray-600">
-                        {searchTerm ? 'Try adjusting your search terms.' : 'Get started by adding your first instruction.'}
+                        {searchTerm
+                            ? "Try adjusting your search terms."
+                            : "Get started by adding your first instruction."}
                     </p>
                 </div>
             )}
 
             {/* Pagination */}
             {!loading && instructions.length > 0 && (
-
-                <Pagination pagination={pagination} getData={getInstructionData} debouncedSearchTerm={debouncedSearchTerm} name="instructions" />
+                <Pagination
+                    pagination={pagination}
+                    getData={getInstructionData}
+                    debouncedSearchTerm={debouncedSearchTerm}
+                    name="instructions"
+                />
             )}
+
             {showModal && (
                 <SideModal setShow={() => setShowModal(false)} title={isEdit ? "Edit Instruction" : "Add Instruction"} width='md:w-[800px] lg:w-[900px]'>
                     <InstructionForm
@@ -433,6 +482,7 @@ const Instruction = () => {
                 </div>
             )}
         </div>
+
     )
 }
 
