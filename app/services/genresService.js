@@ -28,21 +28,34 @@ export const genresService = {
     return response.data
   },
 
+  // get genre variant
+  GetGenreVariant: async (params) => {
+    const response = await api.get(`/variants`, { params: params })
+    return response.data
+  },
+
+  // get single genre variant
+  GetGenreVariantById: async (variantId) => {
+    const response = await api.get(`/variants/${variantId}`)
+    return response.data
+  },
+
+
   // create genre variant
-  createGenreVariant: async (genreId, data) => {
-    const response = await api.post(`/genres/${genreId}/variants`, data)
+  createGenreVariant: async (data) => {
+    const response = await api.post(`/variants`, data)
     return response.data
   },
 
   // update genre variant
-  updateGenreVariant: async (genreId, variantId, data) => {
-    const response = await api.put(`/genres/${genreId}/variants/${variantId}`, data)
+  updateGenreVariant: async (variantId, data) => {
+    const response = await api.put(`/variants/${variantId}`, data)
     return response.data
   },
 
   // delete genre variant
-  deleteGenreVariant: async (genreId, variantId) => {
-    const response = await api.delete(`/genres/${genreId}/variants/${variantId}`)
+  deleteGenreVariant: async (variantId) => {
+    const response = await api.delete(`/variants/${variantId}`)
     return response.data
   }
 

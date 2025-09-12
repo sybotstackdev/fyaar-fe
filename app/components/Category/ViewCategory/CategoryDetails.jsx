@@ -1,12 +1,23 @@
 import React from 'react';
-import { Book, Trash2 } from 'lucide-react';
+import { Book, Edit, Trash2 } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
+import Button from '../../ui/Button';
 
 const CategoryDetails = ({ category, onDeleteBook }) => {
 
     return (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">{category.name}</h2>
+            <div className='flex justify-between'>
+                <h2 className="text-3xl font-bold text-gray-900 mb-4">{category.name}</h2>
+                <Link href={`/dashboard/category/edit/${category._id}`}>
+                    <Button variant='outline' className='flex gap-2'>
+                        <Edit size={20}/> Edit
+                    </Button>
+                </Link>
+
+            </div>
+
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">

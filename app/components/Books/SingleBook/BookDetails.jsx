@@ -2,24 +2,27 @@ import React from 'react';
 import { FileText, RefreshCcw } from 'lucide-react';
 import Button from '@/app/components/ui/Button'
 
-const BookDetails = ({ book , setShowRegenerateModal }) => {
+const BookDetails = ({ book, setShowRegenerateModal }) => {
     return (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="flex justify-between">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">{book.title}</h2>
-                        {/* ✅ Regenerate Book Button */}
-                        <Button
-              type="button"
-              variant="outline"
-              className="w-fit h-fit flex items-center justify-center"
-              onClick={() => setShowRegenerateModal(true)}
-            >
-                <RefreshCcw className="w-4 h-4 mr-2" />
-              Regenerate Book Details
-            </Button>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 break-words">
+                    {book.title}
+                </h2>
+
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="flex items-center justify-center px-3 py-2 text-sm sm:text-base"
+                    onClick={() => setShowRegenerateModal(true)}
+                >
+                    <RefreshCcw className="w-4 h-4 mr-2" />
+                    Regenerate
+                </Button>
             </div>
-            
-              
+
+
+
 
             {book.description && (
                 <div>

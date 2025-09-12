@@ -156,6 +156,13 @@ const Sidebar = ({ children }) => {
                roles: ['admin'],
                icon: <Tag className='w-4 h-4' />
             },
+            {
+               id: 2.6,
+               name: "Variants",
+               link: "/dashboard/settings/variants",
+               roles: ['admin'],
+               icon: <Tag className='w-4 h-4' />
+            },
                   {
          id: 2.7,
          name: "Plots",
