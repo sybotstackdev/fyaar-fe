@@ -74,7 +74,7 @@ const VariantsTable = () => {
 
     useEffect(() => {
         fetchVariants(1, debouncedSearch)
-    }, [debouncedSearch, limit , sort])
+    }, [debouncedSearch, limit , filter])
 
     const handleDeleteClick = (variant) => {
         setVariantToDelete(variant)
