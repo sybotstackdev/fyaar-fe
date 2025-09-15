@@ -29,6 +29,15 @@ export const useBatchService = () => {
         }
     }, [apiCall]);
 
+        const regenerateBatch = useCallback(async (id) => {
+        setButtonLoading(true);
+        try {
+            return await apiCall(() => batchService.regenerateBatch(id));
+        } finally {
+            setButtonLoading(false);
+        }
+    }, [apiCall]);
+
     const getSingleBatch = useCallback(async (id) => {
         return await apiCall(() => batchService.getSingleBatch(id));
     }, [apiCall]);
@@ -40,6 +49,7 @@ export const useBatchService = () => {
         createBatch,
         getAllBatches,
         deleteBatch,
-        getSingleBatch
+        getSingleBatch,
+        regenerateBatch
     };
 };

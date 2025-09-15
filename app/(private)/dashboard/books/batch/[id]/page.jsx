@@ -19,6 +19,7 @@ import {
     BookStatusBadge
 } from '@/app/components/Layout/Table';
 import Link from 'next/link'
+import Button from '@/app/components/ui/Button'
 
 const Page = () => {
     const params = useParams()
@@ -26,8 +27,9 @@ const Page = () => {
     const [batch, setBatch] = useState(null)
     const [toast, setToast] = useState(null)
     const [hasAttemptedFetch, setHasAttemptedFetch] = useState(false)
+    const [showRegenerateModal, setShowRegenerateModal] = useState(false)
 
-    const { loading: batchLoading, error: batchError, getSingleBatch } = useBatchService()
+    const { loading: batchLoading, error: batchError, buttonLoading, getSingleBatch, regenerateBatch } = useBatchService()
 
     const fetchBatch = async (id) => {
         try {
@@ -76,7 +78,7 @@ const Page = () => {
             narratives: mapField('narrative', 'optionLabel'),
             spiceLevels: mapField('spiceLevels', 'comboName'),
             endings: mapField('endings', 'optionLabel'),
-            locations: mapField('locations' , 'name')
+            locations: mapField('locations', 'name')
         }
     }, [batch])
 
@@ -93,6 +95,24 @@ const Page = () => {
                 backText="Back to Batches"
             />
         )
+    }
+
+    const handleRegenarateBatch = async () => {
+        try {
+            const res = await regenerateBatch(batch._id)
+            if (res.success == true) {
+                showToast(res.message || "Your data is updated", 'success')
+            }
+        } catch (error) {
+            console.log(error)
+        } finally {
+            setShowRegenerateModal(false)
+        }
+
+    }
+
+    const handleCancelRegenarate = () => {
+        setShowRegenerateModal(false)
     }
 
     return (
@@ -112,7 +132,11 @@ const Page = () => {
 
             {/* Batch Details Section */}
             <div className="bg-white rounded-lg p-6 border shadow-sm">
-                <h2 className="text-lg font-semibold text-gray-800 mb-4">Batch Details</h2>
+                <div className='flex justify-between'>
+                    <h2 className="text-lg font-semibold text-gray-800 mb-4">Batch Details</h2>
+                    <Button variant='outline' onClick={() => setShowRegenerateModal(true)}>Regenerate</Button>
+                </div>
+
                 <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 text-sm">
                     <div>
                         <dt className="font-medium text-gray-500">Batch Name</dt>
@@ -298,6 +322,48 @@ const Page = () => {
                                 </div>
                             </div>
                         ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Delete Confirmation Modal */}
+            {showRegenerateModal && batch && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
+                    <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+                        <div className="p-6">
+                            <div className="flex items-center mb-4">
+                                <div className="flex-shrink-0">
+                                    <svg className="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                                    </svg>
+
+                                </div>
+                                <div className="ml-3">
+                                    <h3 className="text-lg font-medium text-gray-900">Regenarate Instruction</h3>
+                                </div>
+                            </div>
+                            <div className="mb-6">
+                                <p className="text-sm text-gray-600">
+                                    Click on Regenerate to Start the Regenaration of <span className="font-semibold text-gray-900">"{batch.name}"</span>.
+                                </p>
+                            </div>
+                            <div className="flex items-center justify-end space-x-3">
+                                <button
+                                    onClick={handleCancelRegenarate}
+                                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+                                >
+                                    Cancel
+                                </button>
+                                <Button
+                                    variant='primary'
+                                    onClick={handleRegenarateBatch}
+                                    disabled={buttonLoading}
+                                    className="px-4 py-2 text-sm font-medium text-white border border-transparent rounded-lg focus:outline-none transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {buttonLoading ? 'Regenarating...' : 'Regenarete'}
+                                </Button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}
