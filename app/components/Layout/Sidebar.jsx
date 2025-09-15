@@ -294,7 +294,7 @@ const Sidebar = ({ children }) => {
                         }`}
                      style={{ paddingLeft: `${paddingLeft + 12}px` }}
                   >
-                     <div className="flex items-center justify-between w-full">
+                     <div className=" flex items-center justify-between w-full">
                         <div className="flex items-center">
                            <div className={`${isParentActiveState
                               ? 'text-indigo-700'
@@ -355,7 +355,7 @@ const Sidebar = ({ children }) => {
             </div>
 
             {hasChildren && (
-               <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+               <div className={` transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
                   }`}>
                   <ul className="space-y-1 my-2 ml-4 border-l-2 border-indigo-100 pl-2">
                      {item.children.map((child) => {

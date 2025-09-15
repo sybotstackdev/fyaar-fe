@@ -21,5 +21,10 @@ export const batchService = {
     deleteBatch: async (id) => {
         const response = await api.delete(`${API_URL}/${id}`)
         return response.data
+    },
+
+    regenerateBatch: async(id) => {
+        const response = await api.put(`${API_URL}/${id}`)
+        return response.data
     }
 };
